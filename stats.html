@@ -30,7 +30,7 @@
 <main>
   <img class="logo" src="logo.jpg" alt="Folio 196">
   <h1>Folio 196 — Stats</h1>
-  <p class="sub">Private page — not linked anywhere on the site.<br>Counts are <b>opens</b>, not unique people. Bank counts started 20 Nov 2026.</p>
+  <p class="sub">Private page — not linked anywhere on the site.<br>Counts are <b>opens</b>, not unique people. Bank counts started 20 Nov 2026; Flashcards counts started 29 Nov 2026.</p>
   <table>
     <thead><tr><th>Bank</th><th style="text-align:right">Opens</th></tr></thead>
     <tbody id="rows"></tbody>
@@ -72,7 +72,8 @@ function load() {
   var rows = document.getElementById('rows');
   rows.innerHTML = BANKS.map(function (b) {
     return '<tr><td>' + b[0] + '</td><td class="num" data-slug="' + b[1] + '">…</td></tr>';
-  }).join('') + '<tr class="total"><td>All banks</td><td class="num" id="bankTotal">…</td></tr>';
+  }).join('') + '<tr class="total"><td>All banks</td><td class="num" id="bankTotal">…</td></tr>'
+    + '<tr><td>Flashcards</td><td class="num" data-slug="flashcards">…</td></tr>';
   document.getElementById('total').textContent = '…';
   document.getElementById('note').textContent = '';
   document.getElementById('note').className = 'mut';
@@ -80,7 +81,7 @@ function load() {
   var loaded = 0, sum = 0, failed = 0;
   function finishOne() {
     loaded++;
-    if (loaded === BANKS.length + 1) {
+    if (loaded === BANKS.length + 2) {
       document.getElementById('bankTotal').textContent = failed ? sum + '+' : sum;
       document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
       if (failed) {
@@ -96,6 +97,14 @@ function load() {
       else { sum += v; if (cell) cell.textContent = v; }
       finishOne();
     });
+  });
+  /* Flashcards opens (folio196-bank/flashcards) — not a bank, so it is
+     shown on its own row and NOT added to the "All banks" sum. */
+  getCount('folio196-bank/flashcards').then(function (v) {
+    var cell = rows.querySelector('[data-slug="flashcards"]');
+    if (v === null) { failed++; if (cell) cell.textContent = '—'; }
+    else { if (cell) cell.textContent = v; }
+    finishOne();
   });
   getCount('5thnotes-almansory/visits').then(function (v) {
     if (v === null) { failed++; document.getElementById('total').textContent = '—'; }

@@ -1096,17 +1096,41 @@ function syncRootBoxes(container, selected) {
     cb.indeterminate = n > 0 && n < d.children.length;
   });
 }
+/* Short descriptions under each big deck in the picker (mockup copy). */
+var ROOT_DESC = {
+  allam: 'Causes of… · Comment on… · Practical Q&A',
+  ash: 'Practical questions & answers',
+  int: 'Anki deck — by system'
+};
+/* Which big decks are expanded in the picker/cram trees (UI state only,
+   not saved — a fresh open shows the 3 big decks, collapsed, like the
+   mockup; tap a row to reveal its sub-decks). */
+var treeOpen = {};
 function buildCheckTree(container, selected, onChange, roots) {
   roots = roots || ROOTS;
   var html = '';
   roots.forEach(function (root) {
     var total = cardIdsForScope([root.id]).length;
-    html += '<label class="row root"><input type="checkbox" data-root="' + root.id + '"><span>' + esc(root.name) + '</span><span class="cnt">' + total + ' ' + esc(t('cardsLabel')) + '</span></label>';
+    var desc = ROOT_DESC[root.id] || '';
+    var sub = '<b>' + root.children.length + ' decks</b> · ' + root.children.map(function (cid) {
+      var d = DECK_BY_ID[cid];
+      return esc(d.name) + ' ' + (CARDS_BY_DECK[cid] || []).length;
+    }).join(' · ');
+    var open = !!treeOpen[root.id];
+    html += '<div class="deck-row' + (open ? ' open' : '') + '" data-root-row="' + root.id + '" tabindex="0" role="button" aria-expanded="' + open + '">'
+      + '<input type="checkbox" data-root="' + root.id + '" aria-label="' + esc(root.name) + '">'
+      + '<div class="deck-main"><div class="deck-name">' + esc(root.name) + '</div>'
+      + (desc ? '<div class="deck-desc">' + esc(desc) + '</div>' : '')
+      + '<div class="deck-sub">' + sub + '</div></div>'
+      + '<span class="deck-count">' + total + '</span>'
+      + '<span class="deck-chev">▸</span></div>';
+    html += '<div class="deck-subs" data-subs="' + root.id + '"' + (open ? '' : ' hidden') + '>';
     root.children.forEach(function (cid) {
       var d = DECK_BY_ID[cid];
       var n = (CARDS_BY_DECK[cid] || []).length;
       html += '<label class="row"><input type="checkbox" data-deck="' + cid + '"' + (selected.has(cid) ? ' checked' : '') + '><span>' + esc(d.name) + '</span><span class="cnt">' + n + ' ' + esc(t('cardsLabel')) + '</span></label>';
     });
+    html += '</div>';
   });
   container.innerHTML = html;
   syncRootBoxes(container, selected);
@@ -1126,6 +1150,25 @@ function buildCheckTree(container, selected, onChange, roots) {
     });
     syncRootBoxes(container, selected);
     if (onChange) onChange();
+  };
+  /* tap a big row (not its checkbox) to expand/collapse its sub-decks */
+  container.onclick = function (e) {
+    var row = e.target.closest ? e.target.closest('[data-root-row]') : null;
+    if (!row) return;
+    if (e.target.tagName === 'INPUT') return; /* the checkbox toggles selection, not expansion */
+    var id = row.getAttribute('data-root-row');
+    treeOpen[id] = !treeOpen[id];
+    row.classList.toggle('open', treeOpen[id]);
+    row.setAttribute('aria-expanded', String(treeOpen[id]));
+    var subs = container.querySelector('[data-subs="' + id + '"]');
+    if (subs) subs.hidden = !treeOpen[id];
+  };
+  container.onkeydown = function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var row = e.target.closest ? e.target.closest('[data-root-row]') : null;
+    if (!row || e.target.tagName === 'INPUT') return;
+    e.preventDefault();
+    row.click();
   };
 }
 

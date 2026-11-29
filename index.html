@@ -2417,9 +2417,33 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
       try { fetch('https://abacus.jasoncameron.dev/hit/folio196-bank/' + b).catch(function () {}); } catch (e) {}
     } else if (!b) { lastBank = null; }
   }
+  /* Flashcards opens use the same namespace (folio196-bank/flashcards) so
+     the private stats page reads them like a bank. One hit per entry. */
+  var lastFlash = false;
+  function flashFromURL() {
+    var h = location.hash;
+    if (h && h.charAt(0) === '#') {
+      var parts = h.slice(1).split('/').filter(function (s) { return s; });
+      return parts.length && parts[0] === 'flashcards';
+    }
+    var p = location.pathname.split('/').filter(function (s) { return s; });
+    var i = p.indexOf('5thNotes');
+    var seg = i >= 0 ? p.slice(i + 1) : p;
+    return seg.length && seg[0] === 'flashcards';
+  }
+  function countFlashIfEntered() {
+    var f = flashFromURL();
+    if (f && !lastFlash) {
+      lastFlash = true;
+      try { fetch('https://abacus.jasoncameron.dev/hit/folio196-bank/flashcards').catch(function () {}); } catch (e) {}
+    } else if (!f) { lastFlash = false; }
+  }
   window.addEventListener('hashchange', countIfEntered);
   window.addEventListener('popstate', countIfEntered);
+  window.addEventListener('hashchange', countFlashIfEntered);
+  window.addEventListener('popstate', countFlashIfEntered);
   countIfEntered();
+  countFlashIfEntered();
 })();
 </script>
 <script src="engine.js" defer></script>
@@ -3161,6 +3185,13 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
     </div>
   </section>
 </main>
+<nav class="topnav" id="topNav" aria-label="Flashcards navigation">
+    <button type="button" data-view="dashboard"><span class="nav-ic">⌂</span><span data-i18n="navDashboard">Dashboard</span></button>
+    <button type="button" data-view="setup"><span class="nav-ic">▸</span><span data-i18n="navStudy">Study</span></button>
+    <button type="button" data-view="cramsetup"><span class="nav-ic">↻</span><span data-i18n="navCram">Cram</span></button>
+    <button type="button" data-view="browse"><span class="nav-ic">▦</span><span data-i18n="navBrowse">Browse</span></button>
+    <button type="button" data-view="menu"><span class="nav-ic">≡</span><span data-i18n="navMenu">Menu</span></button>
+  </nav>
 <footer>
   <div class="dhikr" id="dhikrLine" dir="rtl" lang="ar"></div>
   <div>© Almansory / Folio 196 · <a href="https://t.me/kafifthnotes" target="_blank" rel="noopener noreferrer">Telegram</a> · <a href="#" data-portal-link data-i18n="backToPortal">Back to the Folio 196 portal</a></div>

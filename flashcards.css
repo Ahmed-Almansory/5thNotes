@@ -254,6 +254,22 @@ body.in-session #flashView footer { display: none; }
 #flashView .check-tree label.root { font-weight: 700; background: var(--soft); border-radius: 8px; padding-inline: 10px; }
 #flashView .check-tree input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
 #flashView .check-tree .cnt { margin-inline-start: auto; color: var(--mut); font-size: 0.85rem; }
+/* Big parent-deck rows (picker + cram setup): the mockup shows the 3 big
+   decks only; tap a row to reveal its sub-decks. */
+#flashView .deck-row { display: flex; align-items: flex-start; gap: 12px; background: var(--card);
+  border: 1.5px solid var(--bd); border-radius: 16px; padding: 14px 16px;
+  margin-bottom: 10px; cursor: pointer; }
+#flashView .deck-row:hover { border-color: var(--accent); }
+#flashView .deck-row input[type="checkbox"] { width: 20px; height: 20px; flex: none; accent-color: var(--accent); cursor: pointer; margin-top: 2px; }
+#flashView .deck-main { flex: 1; min-width: 0; }
+#flashView .deck-name { font-weight: 700; font-size: 1rem; color: var(--tx); }
+#flashView .deck-desc { color: var(--mut); font-size: 0.88rem; margin-top: 2px; }
+#flashView .deck-sub { color: var(--mut); font-size: 0.82rem; margin-top: 6px; }
+#flashView .deck-sub b { color: var(--tx); }
+#flashView .deck-count { font-weight: 800; font-size: 1.05rem; color: var(--tx); flex: none; margin-top: 2px; }
+#flashView .deck-chev { color: var(--mut); font-size: 1rem; flex: none; transition: transform .15s ease; margin-top: 2px; }
+#flashView .deck-row.open .deck-chev { transform: rotate(90deg); }
+#flashView .deck-subs { margin: -4px 0 10px; padding-inline-start: 18px; }
 /* ---------- charts ---------- */
 #flashView .chart { width: 100%; height: auto; display: block; }
 #flashView .chart .bar { fill: var(--accent); rx: 4; }
