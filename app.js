@@ -31,6 +31,7 @@ var SK = {
    GitHub Pages, where the site lives under /5thNotes/). */
 var DATA_BASE = (ROUTE_MODE === 'history') ? '/data/' : 'data/';
 var SW_URL = (ROUTE_MODE === 'history') ? '/sw.js' : 'sw.js';
+var ASSET_BASE = (ROUTE_MODE === 'history') ? '/' : ''; /* flashcards scripts: root-absolute in history mode, where the page can be /flashcards */
 var HOME_PATH = (ROUTE_MODE === 'history') ? '/' : '#/';
 
 var PREFETCH_AHEAD = 50; /* questions, not images */
@@ -51,6 +52,7 @@ function hexRgb(hex) {
 function routeFromParts(parts) {
   if (!parts.length || !parts[0]) return { bank: null, view: null };
   var slug = parts[0];
+  if (slug === 'flashcards') return { bank: 'flashcards', view: null };
   if (SLUGS.indexOf(slug) < 0) return { bank: null, view: null };
   if (parts.length === 1) return { bank: slug, view: null };
   var v = parts[1];
@@ -70,7 +72,7 @@ function parseRoute() {
     .filter(Boolean).map(decodeURIComponent);
   /* tolerate a sub-path deploy: drop a leading segment that is not a bank */
   if (parts.length > 1 && SLUGS.indexOf(parts[0]) < 0 &&
-      SLUGS.indexOf(parts[1]) >= 0) parts.shift();
+      (SLUGS.indexOf(parts[1]) >= 0 || parts[1] === 'flashcards')) parts.shift();
   return routeFromParts(parts);
 }
 var bootedBank = null; /* slug the engine is booted for (null = not booted) */
@@ -134,6 +136,10 @@ if (ROUTE_MODE !== 'hash') {
   window.addEventListener('popstate', function () {
     var r = parseRoute();
     gaPage(r.bank ? routePath(r.bank, r.view) : '/');
+    if (r.bank === 'flashcards') { bootFlashcards(); return; }
+    /* leaving flashcards via Back: show the portal (the bank engine
+       handles its own popstate; this only fires while flashView is up). */
+    if (!r.bank && !$('flashView').hidden) showPortal();
   });
 }
 
@@ -384,14 +390,20 @@ function wirePortalOnce() {
       img.setAttribute('src', '/logo.jpg');
     });
   }
-  /* the side-menu Flashcards link is relative in the portal markup; make it
-     absolute so it works from any route */
+  /* Flashcards now lives inside the platform (route /flashcards): the
+     side-menu link and the portal card point at the in-platform route
+     instead of the standalone file. */
   var menuFlash = document.querySelector('#sideMenu a[href="Folio196%20Flashcards.html"]');
   if (menuFlash) {
-    menuFlash.setAttribute('href',
-      'https://ahmed-almansory.github.io/5thNotes/Folio196%20Flashcards.html');
-    menuFlash.setAttribute('target', '_blank');
-    menuFlash.setAttribute('rel', 'noopener noreferrer');
+    menuFlash.setAttribute('href', flashPath());
+    menuFlash.removeAttribute('target');
+    menuFlash.removeAttribute('rel');
+  }
+  var cardFlash = $('flashCard');
+  if (cardFlash) {
+    cardFlash.setAttribute('href', flashPath());
+    cardFlash.removeAttribute('target');
+    cardFlash.removeAttribute('rel');
   }
   $('searchInput').addEventListener('input', renderCards);
   $('cardsGrid').addEventListener('click', function (e) {
@@ -503,6 +515,7 @@ function wirePortalOnce() {
 function showPortal() {
   gaPage('/');
   $('bankView').hidden = true;
+  $('flashView').hidden = true;
   $('portalView').hidden = false;
   document.title = 'Folio 196 — Question Banks';
   wirePortalOnce();
@@ -549,6 +562,7 @@ window.addEventListener('beforeinstallprompt', function (e) {
 
 function showBank(slug) {
   $('portalView').hidden = true;
+  $('flashView').hidden = true;
   $('bankView').hidden = false;
   window.scrollTo(0, 0);
 }
@@ -566,6 +580,7 @@ function bootBank(slug, view) {
     return;
   }
   if (bootedBank) { location.reload(); return; } /* different bank: engine runs once per load */
+  if (bootedFlash) { location.reload(); return; } /* flashcards booted: app runs once per load */
   /* chrome is inline — apply it before the fetch so the header is right
      from the first paint, then show the skeleton with a loading note */
   applyBankChrome(slug);
@@ -583,6 +598,77 @@ function bootBank(slug, view) {
     console.error('bank load failed:', err);
     $('home').innerHTML = '<p class="stat">Could not load this bank. ' +
       'Check your connection and <a href="' + bankPath(slug) + '">try again</a>.</p>';
+  });
+}
+
+/* ---------- flashcards boot ----------
+   The flashcards app (platform/flashcards.js) is a self-contained app that
+   reads its data from #flash-data / #flash-media JSON blocks at eval time,
+   so those blocks must exist in the DOM before the script loads. The app
+   boots once per page load; later visits just show the view again (its
+   in-memory state — including an open study session — persists). Progress
+   lives in the same localStorage key as the standalone file
+   (folio196-flashcards-v1), so the platform and the Telegram file share
+   saved progress. */
+var bootedFlash = false;
+function flashPath() {
+  return (ROUTE_MODE === 'hash') ? '#/flashcards' : '/flashcards';
+}
+function loadFlashScript(src) {
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = function () { reject(new Error('failed to load ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+function showFlashcards() {
+  $('portalView').hidden = true;
+  $('bankView').hidden = true;
+  $('flashView').hidden = false;
+  window.scrollTo(0, 0);
+  document.title = 'Folio 196 — Flashcards';
+}
+function bootFlashcards() {
+  gaPage('/flashcards');
+  if (bootedBank) { location.reload(); return; } /* a bank is booted: engine runs once per load */
+  if (bootedFlash) { showFlashcards(); return; }
+  showFlashcards();
+  $('main').insertAdjacentHTML('afterbegin',
+    '<p class="stat" id="flashLoading" style="padding:24px;text-align:center">Loading flashcards…</p>');
+  var dataP = fetch(DATA_BASE + 'flashcards.json').then(function (r) {
+    if (!r.ok) throw new Error('flashcards.json HTTP ' + r.status);
+    return r.text();
+  });
+  var mediaP = fetch(DATA_BASE + 'flashcards-media.json').then(function (r) {
+    if (!r.ok) throw new Error('flashcards-media.json HTTP ' + r.status);
+    return r.text();
+  });
+  Promise.all([dataP, mediaP]).then(function (texts) {
+    var fv = $('flashView');
+    var ld = $('flashLoading');
+    if (ld) ld.remove();
+    var d = document.createElement('script');
+    d.type = 'application/json'; d.id = 'flash-data'; d.textContent = texts[0];
+    fv.appendChild(d);
+    var m = document.createElement('script');
+    m.type = 'application/json'; m.id = 'flash-media'; m.textContent = texts[1];
+    fv.appendChild(m);
+    return loadFlashScript(ASSET_BASE + 'fsrs.bundle.js');
+  }).then(function () {
+    return loadFlashScript(ASSET_BASE + 'flashcards.js');
+  }).then(function () {
+    bootedFlash = true;
+    tellSWToCache(DATA_BASE + 'flashcards.json');
+    tellSWToCache(DATA_BASE + 'flashcards-media.json');
+  }).catch(function (err) {
+    console.error('flashcards load failed:', err);
+    var ld = $('flashLoading');
+    var msg = '<p class="stat" style="padding:24px;text-align:center">Could not load Flashcards. ' +
+      'Check your connection and <a href="' + flashPath() + '">try again</a>.</p>';
+    if (ld) ld.outerHTML = msg;
+    else $('main').insertAdjacentHTML('afterbegin', msg);
   });
 }
 
@@ -684,13 +770,15 @@ window.addEventListener('hashchange', function () {
   if (ROUTE_MODE !== 'hash') return;
   var route = parseRoute();
   if (!route.bank) { showPortal(); return; }
+  if (route.bank === 'flashcards') { bootFlashcards(); return; }
   if (route.bank === bootedBank) { bootBank(route.bank, route.view); return; }
-  if (bootedBank) { location.reload(); return; }
+  if (bootedBank || bootedFlash) { location.reload(); return; }
   bootBank(route.bank, route.view);
 });
 
 var route = parseRoute();
-if (route.bank) bootBank(route.bank, route.view);
+if (route.bank === 'flashcards') bootFlashcards();
+else if (route.bank) bootBank(route.bank, route.view);
 else showPortal();
 registerSW();
 })();

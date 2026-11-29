@@ -2424,6 +2424,7 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
 </script>
 <script src="engine.js" defer></script>
 <script src="app.js" defer></script>
+  <link rel="stylesheet" href="flashcards.css">
 </head>
 <body>
 <div id="portalView">
@@ -2470,7 +2471,7 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
     </div>
     <div class="menu-group">
       <h3>Flashcards</h3>
-      <a class="menu-link" href="Folio196%20Flashcards.html"><span class="menu-dot" style="background:#6d28d9"></span><span class="menu-label">Flashcards — Spaced Repetition</span><span class="menu-meta">906 cards</span></a>
+      <a class="menu-link" href="Folio196%20Flashcards.html"><span class="menu-dot" style="background:#6d28d9"></span><span class="menu-label">Flashcards — Spaced Repetition</span><span class="menu-meta">1152 cards</span></a>
     </div>
     <div class="menu-group">
       <h3>Patient Simulator</h3>
@@ -2502,7 +2503,7 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
 
   <div class="stats reveal">
     <a class="stat" href="#banksSection"><b data-count="2128">2,128</b> MCQs</a>
-    <a class="stat" href="#flashSection"><b data-count="906">906</b> Flashcards</a>
+    <a class="stat" href="#flashSection"><b data-count="1152">1152</b> Flashcards</a>
     <a class="stat" href="#banksSection"><b data-count="7">7</b> Question Banks</a>
     <a class="stat" href="#booksSection"><b data-count="3">3</b> Revision Notes</a>
     <a class="stat" href="#bookCard"><b data-count="1">1</b> Dermatology Book</a>
@@ -2561,7 +2562,7 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
     <span class="flash-body">
       <span class="flash-badge">Spaced Repetition</span>
       <span class="flash-title">Flashcards — Smart Spaced Repetition</span>
-      <span class="flash-desc">906 cards · 14 subdecks · 2 decks · FSRS scheduling — Internal Medicine and Dr. Ashraf Zaki Q&amp;A, with due reviews, cram mode, bookmarks, and stats.</span>
+      <span class="flash-desc">1152 cards · 19 subdecks · 3 decks · FSRS scheduling — Internal Medicine, Dr. Ashraf Zaki Q&amp;A and Allam Question Bank, with due reviews, cram mode, bookmarks, and stats.</span>
     </span>
     <span class="flash-cta">Start Studying →</span>
   </a>
@@ -2752,5 +2753,424 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
 
 
 </div>
+<!-- FLASHCARDS-VIEW-START -->
+<div id="flashView" hidden>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img class="logo" src="logo.jpg" alt="Folio 196 logo">
+      <div>
+        <h1 data-i18n="appTitle">Folio 196 — Flashcards</h1>
+        <p class="tagline" data-i18n="appTagline">Smart spaced repetition · FSRS scheduling</p>
+      </div>
+    </div>
+      <a class="flash-home" href="#" data-portal-link>‹ Folio 196</a>
+  </div>
+</header>
+<main id="main">
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view" id="view-dashboard">
+    <h2 data-i18n="dashTitle">Dashboard</h2>
+    <p class="lead" data-i18n="dashLead">Your decks, due reviews, and progress at a glance.</p>
+    <p class="scope-line"><span id="dashScopeText"></span> <button type="button" class="btn btn-ghost" id="dashChangeDecks" data-i18n="changeDecks">Change decks</button></p>
+    <div class="stat-grid" id="dashStats"></div>
+    <div class="panel">
+      <h3 data-i18n="progressTitle">Overall progress</h3>
+      <div class="ring-wrap" id="dashRing"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-accent" id="dashContinue" data-i18n="continueStudying">▶ Continue studying</button>
+      </div>
+      <div id="dashEmpty"></div>
+    </div>
+    <button type="button" class="progress-toggle" id="dashProgressToggle"><span data-i18n="progressToggle">Your progress</span><span class="hint" id="dashProgressHint" data-i18n="progressToggleHint">tap to expand</span></button>
+    <div id="dashProgress" hidden>
+      <div class="panel">
+        <h3 data-i18n="upcomingTitle">Upcoming reviews — next 7 days</h3>
+        <div id="dashUpcoming"></div>
+        <p class="small muted" data-i18n="upcomingNote">Overdue cards are counted in today. Counts use each card’s exact due time.</p>
+      </div>
+      <div class="panel" id="examPanel">
+        <h3 data-i18n="examTitle">Exam countdown</h3>
+        <p class="small muted" data-i18n="examLead">Set your exam date and see how many new cards you need to start each day to finish on time. Counts cover your selected decks.</p>
+        <div class="field" style="max-width:280px">
+          <label for="examDate" data-i18n="examDateLabel">Exam date</label>
+          <input type="date" id="examDate">
+        </div>
+        <div id="examStats"></div>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="masteryTitle">Mastery by subdeck</h3>
+        <p class="small muted"><span class="dot" style="background:#94a3b8"></span><span data-i18n="stateNew">New</span> &nbsp;<span class="dot" style="background:#f59e0b"></span><span data-i18n="stateLearning">Learning</span> &nbsp;<span class="dot" style="background:var(--teal)"></span><span data-i18n="stateReview">Review</span> &nbsp;<span class="dot" style="background:var(--accent)"></span><span data-i18n="stateMature">Mature</span></p>
+        <div id="dashMastery" class="deck-mastery"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STUDY SETUP ============ -->
+  <section class="view" id="view-setup">
+    <h2 data-i18n="pickerTitle">What do you want to study?</h2>
+    <p class="lead" data-i18n="pickerDesc">Pick the decks you want. Your choice is saved — you only pick once. Counts and progress are calculated on your decks only.</p>
+    <div id="setupNotice"></div>
+    <div class="panel">
+      <h3 data-i18n="setupScope">Decks to study</h3>
+      <div class="check-tree" id="setupTree"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="setupAllBtn" data-i18n="selectAll">Select all</button>
+        <button type="button" class="btn btn-ghost" id="setupNoneBtn" data-i18n="selectNone">Select none</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="checkline">
+        <input type="checkbox" id="setupShuffle">
+        <label for="setupShuffle" data-i18n="setupShuffle">Shuffle the queue</label>
+      </div>
+      <p class="small muted" id="setupCounts"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-accent" id="setupStartBtn" data-i18n="saveScopeBtn">Save &amp; continue</button>
+        <button type="button" class="btn" id="setupBackBtn" data-i18n="backToDashboard">Back to dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STUDY SESSION ============ -->
+  <section class="view" id="view-study">
+    <div id="studyMain">
+      <div class="session-bar">
+        <button type="button" class="btn" id="studyExitBtn" data-i18n="studyExit">✕ Exit</button>
+        <button type="button" class="btn btn-sm" id="studyPrevBtn" data-i18n="studyPrev" disabled>← Previous</button>
+        <button type="button" class="btn btn-sm" id="studyBackBtn" data-i18n="studyBack" hidden>Back to current →</button>
+        <div class="sess-progress">
+          <div class="sess-bar"><div id="studyBarFill"></div></div>
+          <div class="sess-counts" id="studyCounts"></div>
+        </div>
+        <span class="chip violet" id="studyDeckLabel"></span>
+      </div>
+      <div class="card-stage">
+        <div id="studyStage"></div>
+        <div class="study-controls">
+          <button type="button" class="btn btn-primary flip-btn" id="studyFlipBtn" data-i18n="showAnswer">Show answer</button>
+          <div class="grade-row" id="gradeRow" hidden>
+            <button type="button" class="grade-btn g1" data-grade="1"><span class="g-name" data-i18n="again">Again</span><span class="g-iv" id="gradeIv1"></span><span class="g-key">1</span></button>
+            <button type="button" class="grade-btn g2" data-grade="2"><span class="g-name" data-i18n="hard">Hard</span><span class="g-iv" id="gradeIv2"></span><span class="g-key">2</span></button>
+            <button type="button" class="grade-btn g3" data-grade="3"><span class="g-name" data-i18n="good">Good</span><span class="g-iv" id="gradeIv3"></span><span class="g-key">3</span></button>
+            <button type="button" class="grade-btn g4" data-grade="4"><span class="g-name" data-i18n="easy">Easy</span><span class="g-iv" id="gradeIv4"></span><span class="g-key">4</span></button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="learningNote">Learning cards come back at the end of the queue until they graduate. Tap the card or press Space to flip, 1–4 to grade.</p>
+      </div>
+    </div>
+    <div class="panel summary" id="studySummary" hidden>
+      <h3 data-i18n="sessionDone">Session complete 🎉</h3>
+      <div class="nums">
+        <div class="stat"><div class="num" id="summaryStudied">0</div><div class="lbl" data-i18n="studiedLabel">Cards studied</div></div>
+        <div class="stat"><div class="num" id="summaryAgain">0</div><div class="lbl" data-i18n="againCount">Again</div></div>
+        <div class="stat"><div class="num" id="summaryTime">0:00</div><div class="lbl" data-i18n="durationLabel">Duration</div></div>
+      </div>
+      <p class="muted small" id="summaryNote"></p>
+      <p class="dhikr-line" id="summaryDhikr" dir="rtl" lang="ar"></p>
+      <div class="btn-row" style="justify-content:center">
+        <button type="button" class="btn btn-accent" id="summaryAgainBtn" data-i18n="studyAgain">Study again</button>
+        <button type="button" class="btn" id="summaryBackBtn" data-i18n="backToDashboard">Back to dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CRAM SETUP ============ -->
+  <section class="view" id="view-cramsetup">
+    <h2 data-i18n="cramTitle">Cram mode</h2>
+    <p class="lead" data-i18n="cramDesc">Quick review outside your schedule — flip through cards freely, repeat as much as you like.</p>
+    <div class="warnbox" data-i18n="cramNotice">⚠️ Cram does not affect your spaced-repetition schedule. It never changes due dates, FSRS state, or review history.</div>
+    <div id="cramNotice"></div>
+    <div class="panel">
+      <h3 data-i18n="setupScope">Decks to study</h3>
+      <div class="check-tree" id="cramTree"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="cramAllBtn" data-i18n="selectAll">Select all</button>
+        <button type="button" class="btn btn-ghost" id="cramNoneBtn" data-i18n="selectNone">Select none</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="cramWhich">Which cards?</h3>
+      <div class="checkline" style="margin-bottom:8px">
+        <input type="radio" name="cramMode" id="cramModeAll" value="all" checked>
+        <label for="cramModeAll" data-i18n="cramAll">All cards in the selected decks</label>
+      </div>
+      <div class="checkline" style="margin-bottom:12px">
+        <input type="radio" name="cramMode" id="cramModeDiff" value="difficult">
+        <label for="cramModeDiff" data-i18n="cramDifficultOnly">Difficult cards only</label>
+      </div>
+      <h3 data-i18n="cramTags">Filter by tags (optional)</h3>
+      <div class="filters" id="cramTags"></div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="field">
+          <label for="cramSize" data-i18n="cramSize">Session size (0 = all matching cards)</label>
+          <input type="number" id="cramSize" min="0" max="1152" step="1" value="0">
+        </div>
+        <div class="field checkline" style="align-items:flex-end;padding-bottom:10px">
+          <input type="checkbox" id="cramShuffle">
+          <label for="cramShuffle" data-i18n="setupShuffle">Shuffle the queue</label>
+        </div>
+      </div>
+      <p class="small muted" id="cramCounts"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-accent" id="cramStartBtn" data-i18n="cramStart">Start cramming ▶</button>
+        <button type="button" class="btn" id="cramBackBtn" data-i18n="backToDashboard">Back to dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CRAM SESSION ============ -->
+  <section class="view" id="view-cram">
+    <div id="cramMain">
+      <div class="session-bar">
+        <button type="button" class="btn" id="cramExitBtn" data-i18n="studyExit">✕ Exit</button>
+        <div class="sess-progress">
+          <div class="sess-bar"><div id="cramBarFill"></div></div>
+          <div class="sess-counts" id="cramCounts2"></div>
+        </div>
+        <span class="chip" id="cramDeckLabel"></span>
+      </div>
+      <div class="card-stage">
+        <div id="cramStage"></div>
+        <div class="study-controls">
+          <button type="button" class="btn btn-primary flip-btn" id="cramFlipBtn" data-i18n="showAnswer">Show answer</button>
+          <div class="btn-row" style="justify-content:space-between;margin-top:0">
+            <button type="button" class="btn" id="cramPrevBtn" data-i18n="cramPrev">← Previous</button>
+            <button type="button" class="btn" id="cramNextBtn" data-i18n="cramNext">Next →</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="cramHint">Cram progress is not saved. Tap the card or press Space to flip, ← → to move.</p>
+      </div>
+    </div>
+    <div class="panel summary" id="cramEnd" hidden>
+      <h3 data-i18n="cramDone">End of cram deck 🎉</h3>
+      <p class="muted" data-i18n="cramDoneText">You went through all the cards in this cram session.</p>
+      <p class="dhikr-line" id="cramDhikr" dir="rtl" lang="ar"></p>
+      <div class="btn-row" style="justify-content:center">
+        <button type="button" class="btn btn-accent" id="cramRestartBtn" data-i18n="cramRestart">↻ Repeat (same order)</button>
+        <button type="button" class="btn" id="cramReshuffleBtn" data-i18n="cramReshuffle">🔀 Re-shuffle &amp; repeat</button>
+        <button type="button" class="btn" id="cramEndExitBtn" data-i18n="backToDashboard">Back to dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BROWSE ============ -->
+  <section class="view" id="view-browse">
+    <h2 data-i18n="browseTitle">Browse cards</h2>
+    <p class="lead" data-i18n="browseLead">Pick a card to preview it. Use ↑ ↓ to move through the list.</p>
+    <div class="panel">
+      <div class="filters">
+        <select id="browseDeck" aria-label="Deck filter"></select>
+        <input type="search" id="browseQuery" data-i18n-ph="browseSearchPh" placeholder="Filter by text…">
+      </div>
+      <div class="filters" id="browseTags"></div>
+      <p class="small muted" id="browseCount"></p>
+    </div>
+    <div class="listbox" id="browseList" role="listbox" aria-label="Cards"></div>
+    <div class="btn-row"><button type="button" class="btn" id="browseMoreBtn" data-i18n="showMore">Show more</button></div>
+  </section>
+
+  <!-- ============ SEARCH ============ -->
+  <section class="view" id="view-search">
+    <h2 data-i18n="searchTitle">Search all cards</h2>
+    <p class="lead" data-i18n="searchHint">Searches the front and back of the cards in your decks. Tap a result to open it.</p>
+    <div class="panel">
+      <div class="filters">
+        <input type="search" id="globalSearch" data-i18n-ph="searchPh" placeholder="Type to search… (e.g. heart failure)">
+      </div>
+      <p class="small muted" id="searchCount"></p>
+      <div class="listbox" id="searchResults" style="max-height:none"></div>
+      <div class="btn-row"><button type="button" class="btn" id="searchMoreBtn" data-i18n="showMore">Show more</button></div>
+    </div>
+  </section>
+
+  <!-- ============ BOOKMARKS ============ -->
+  <section class="view" id="view-bookmarks">
+    <h2 data-i18n="bookmarksTitle">Bookmarks</h2>
+    <p class="lead" data-i18n="bookmarksDesc">Starred cards, saved on this device. Tap the ☆ on any card to bookmark it.</p>
+    <div class="btn-row" style="margin:0 0 14px">
+      <button type="button" class="btn btn-accent" id="bmCramBtn" data-i18n="cramThese">Cram these cards</button>
+    </div>
+    <div class="listbox" id="bmList"></div>
+    <div id="bmEmpty"></div>
+  </section>
+
+  <!-- ============ DIFFICULT ============ -->
+  <section class="view" id="view-difficult">
+    <h2 data-i18n="difficultTitle">Difficult cards</h2>
+    <p class="lead" data-i18n="difficultLead">Cards that need extra attention, by a fixed rule:</p>
+    <div class="panel">
+      <h3 data-i18n="leechTitle">Leech cards</h3>
+      <p class="small muted" data-i18n="leechRuleText">A card is a “leech” when it has failed (lapsed) 3 or more times. These are your worst offenders — study them first.</p>
+      <div class="btn-row" style="margin:0 0 14px">
+        <button type="button" class="btn btn-accent" id="leechStudyBtn" data-i18n="studyThese">Study these (FSRS)</button>
+        <button type="button" class="btn" id="leechCramBtn" data-i18n="cramThese">Cram these cards</button>
+      </div>
+      <p class="small muted" id="leechCount"></p>
+      <div class="listbox" id="leechList" style="max-height:none"></div>
+      <div id="leechEmpty"></div>
+    </div>
+    <div class="notice" id="diffRule"></div>
+    <div class="btn-row" style="margin:0 0 14px">
+      <button type="button" class="btn btn-accent" id="diffStudyBtn" data-i18n="studyThese">Study these (FSRS)</button>
+      <button type="button" class="btn" id="diffCramBtn" data-i18n="cramThese">Cram these cards</button>
+    </div>
+    <p class="small muted" id="diffCount"></p>
+    <div class="panel"><div class="listbox" id="diffList" style="max-height:none"></div></div>
+    <div id="diffEmpty"></div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="view" id="view-stats">
+    <h2 data-i18n="statsTitle">Statistics</h2>
+    <p class="lead" data-i18n="statsLead">Retention, daily activity, mastery, and your weakest cards.</p>
+    <div class="stat-grid" id="statsOverview"></div>
+    <div class="dash-cols">
+      <div class="panel">
+        <h3 data-i18n="retentionTitle">Ratings given</h3>
+        <div id="statsRatings"></div>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="dailyTitle">Reviews per day — last 14 days</h3>
+        <div id="statsDaily"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="perDeckTitle">Mastery by subdeck</h3>
+      <div id="statsDecks" class="deck-mastery"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="weakestTitle">Weakest 20 cards (lowest stability)</h3>
+      <p class="small muted" data-i18n="weakestNote">Only cards you have already studied. Stability is in days at ~90% recall.</p>
+      <div class="listbox" id="statsWeakest" style="max-height:none"></div>
+      <div id="weakestEmpty"></div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="view" id="view-history">
+    <h2 data-i18n="historyTitle">Study history</h2>
+    <p class="lead" data-i18n="historyLead">Every graded review, newest first. Cram sessions are never recorded here.</p>
+    <div class="panel">
+      <div id="histList"></div>
+      <div class="btn-row"><button type="button" class="btn" id="histMoreBtn" data-i18n="showMore">Show more</button></div>
+    </div>
+    <div id="histEmpty"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="view-settings">
+    <h2 data-i18n="settingsTitle">Settings</h2>
+    <p class="lead" data-i18n="settingsLead">Daily limits, language, theme, and progress backup. Changes save automatically.</p>
+    <div class="panel">
+      <div class="form-grid">
+        <div class="field">
+          <label for="setNew" data-i18n="setDailyNew">New cards per day</label>
+          <input type="number" id="setNew" min="0" max="500" step="1">
+          <p class="desc" data-i18n="setDailyNewDesc">How many never-studied cards can be introduced each day (default 20).</p>
+        </div>
+        <div class="field">
+          <label for="setReviews" data-i18n="setDailyReviews">Reviews per day</label>
+          <input type="number" id="setReviews" min="0" max="2000" step="1">
+          <p class="desc" data-i18n="setDailyReviewsDesc">How many due reviews can appear each day (default 200).</p>
+        </div>
+        <div class="field">
+          <label for="setLang" data-i18n="setLanguage">Interface language</label>
+          <select id="setLang">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+          <p class="desc" data-i18n="setLanguageDesc">Switches the whole interface, including right-to-left layout. Card content is unchanged.</p>
+        </div>
+        <div class="field" hidden>
+          <label for="setTheme" data-i18n="setTheme">Theme</label>
+          <select id="setTheme">
+            <option value="auto" data-i18n="themeAuto">Auto (follow device)</option>
+            <option value="light" data-i18n="themeLight">Light</option>
+            <option value="dark" data-i18n="themeDark">Dark</option>
+          </select>
+        </div>
+      </div>
+      <div class="checkline" style="margin-top:14px">
+        <input type="checkbox" id="setShuffle">
+        <label for="setShuffle" data-i18n="setShuffleDefault">Shuffle study queues by default</label>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="decksSettingsTitle">Decks</h3>
+      <p class="muted small" id="setDecksDesc"></p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="setDecksBtn" data-i18n="changeDecks">Change decks</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="backupTitle">Progress backup</h3>
+      <p class="muted small" data-i18n="backupDesc">Download a JSON file with your scheduling state, review history, bookmarks, daily counts, and personal notes. Keep it somewhere safe — your progress lives only in this browser.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="backupBtn" data-i18n="backupBtn">⬇ Download progress backup</button>
+      </div>
+      <hr class="sep">
+      <h3 data-i18n="restoreTitle">Restore progress backup</h3>
+      <p class="muted small" data-i18n="restoreDesc">Choose a progress backup file you downloaded earlier. It will replace all current progress on this device after confirmation.</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="restoreBtn" data-i18n="restoreBtn">⬆ Choose backup file…</button>
+      </div>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      <hr class="sep">
+      <h3 data-i18n="resetTitle">Reset progress</h3>
+      <p class="muted small" data-i18n="resetDesc">Clears all scheduling state, review history, bookmarks, and daily counts. Your settings and personal notes are kept. This cannot be undone.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" id="resetBtn" data-i18n="resetBtn">Reset all progress</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section class="view" id="view-help">
+    <h2 data-i18n="helpTitle">Help</h2>
+    <div id="helpBody"></div>
+  </section>
+
+  <!-- ============ MENU ============ -->
+  <section class="view" id="view-menu">
+    <h2 data-i18n="menuTitle">Menu</h2>
+    <p class="lead" data-i18n="menuLead">Everything else, in one place.</p>
+    <div class="panel menu-list">
+      <button type="button" class="btn" data-view="search" data-i18n="navSearch">Search</button>
+      <button type="button" class="btn" data-view="bookmarks" data-i18n="navBookmarks">Bookmarks</button>
+      <button type="button" class="btn" data-view="difficult" data-i18n="navDifficult">Difficult</button>
+      <button type="button" class="btn" data-view="stats" data-i18n="navStats">Stats</button>
+      <button type="button" class="btn" data-view="history" data-i18n="navHistory">History</button>
+      <button type="button" class="btn" data-view="settings" data-i18n="navSettings">Settings</button>
+      <button type="button" class="btn" data-view="help" data-i18n="navHelp">Help</button>
+      <a class="btn" href="https://t.me/kafifthnotes" target="_blank" rel="noopener noreferrer" data-i18n="tgJoin">Join Folio 196 on Telegram ↗</a>
+    </div>
+  </section>
+
+  <!-- ============ BROWSE DETAIL ============ -->
+  <section class="view" id="view-browsedetail">
+    <div class="btn-row" style="margin:0 0 14px">
+      <button type="button" class="btn" id="bdBackBtn" data-i18n="backToList">‹ Back to list</button>
+    </div>
+    <div id="bdStage"></div>
+    <div class="panel" id="bdStats"></div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="bdFlipBtn" data-i18n="showAnswer">Show answer</button>
+      <button type="button" class="btn" id="bdPrevBtn" data-i18n="cramPrev">← Previous</button>
+      <button type="button" class="btn" id="bdNextBtn" data-i18n="cramNext">Next →</button>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="dhikr" id="dhikrLine" dir="rtl" lang="ar"></div>
+  <div>© Almansory / Folio 196 · <a href="https://t.me/kafifthnotes" target="_blank" rel="noopener noreferrer">Telegram</a> · <a href="#" data-portal-link data-i18n="backToPortal">Back to the Folio 196 portal</a></div>
+</footer>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button type="button" id="lightboxClose" aria-label="Close">✕</button>
+  <img id="lightboxImg" alt="">
+</div>
+<div id="flashToast" role="status" aria-live="polite"></div>
+</div>
+<!-- FLASHCARDS-VIEW-END -->
 </body>
 </html>
