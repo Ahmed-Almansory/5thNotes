@@ -61,6 +61,7 @@ const ALL_BANK_SKS = ['derma5', 'chest-question-bank', 'cardio-qb', 'tropical-me
 let PREFS = { ...PREFS_DEFAULT };
 try { const raw = localStorage.getItem(PREFS_KEY); if (raw) { const p = JSON.parse(raw); if (p && typeof p === 'object') PREFS = { ...PREFS_DEFAULT, ...p }; } } catch (e) {}
 let REPEAT = []; /* session-only ids of wrong answers to re-queue (in-memory) */
+let REP_ANS = {}; /* session-only repeat attempts: id -> {c, r} (in-memory, never saved) */
 let HIDX = 0, HID_CUR = null, LAST_E = []; /* horizontal-mode current index + the view it belongs to + last effective list */
 let JUSTGRADED = null;
 try { const v = localStorage.getItem(SK + 'expl'); showExpl = v === null ? (PREFS.explain === 'auto') : (v === '1'); } catch (e) {}
@@ -511,13 +512,14 @@ addEventListener('scroll', () => {
 
 function cardHTML(q, rep) {
   let h = '';
-    const pr = P[q.id],
-          p = (retaking() && pr && pr.r === 0 && !RTS.has(q.id)) ? null : pr,
-          px = p ? null : PX[q.id],
-          rev = (show && !EX && !retaking()) || p,
+    const freshRep = !!(rep && !REP_ANS[q.id]),
+          pr = P[q.id],
+          p = freshRep ? null : (rep ? (REP_ANS[q.id] || pr) : ((retaking() && pr && pr.r === 0 && !RTS.has(q.id)) ? null : pr)),
+          px = freshRep ? null : (p ? null : PX[q.id]),
+          rev = freshRep ? false : ((show && !EX && !retaking()) || p),
           hasExpl = !!(q.e && q.e[0]),
           /* Fixed UI logic: when both Show Answers (rev) and Show Explanations (showExpl) are enabled, or when per-question ? is toggled, both display cleanly */
-          showThisExpl = !!(hasExpl && (Object.prototype.hasOwnProperty.call(EXPL, q.id) ? EXPL[q.id] : (rev && showExpl)));
+          showThisExpl = freshRep ? false : !!(hasExpl && (Object.prototype.hasOwnProperty.call(EXPL, q.id) ? EXPL[q.id] : (rev && showExpl)));
 
     h += `<div class="q" id="q-${q.id}${rep ? '-rep' : ''}" data-id="${q.id}">
       <button class="bm ${BM.includes(q.id) ? 'on' : ''}" title="Save / flag this question" aria-label="Save question">${BM.includes(q.id) ? '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-1z"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-1z"/></svg>'}</button>
@@ -1053,6 +1055,7 @@ $('list').onclick = e => {
   if (b.classList.contains('rt')) {
     delete P[id];
     delete WC[id];
+    delete REP_ANS[id];
     const rti = REPEAT.indexOf(id); if (rti >= 0) REPEAT.splice(rti, 1);
     save();
     saveWC();
@@ -1080,6 +1083,10 @@ $('list').onclick = e => {
   if (b.dataset.sa) { P[id] = { r: 2 }; }
   else if (b.dataset.o) { P[id] = { c: b.dataset.o, r: q.a ? (isOk(q, b.dataset.o) ? 1 : 0) : 2 }; }
   else return;
+  /* A repeat card keeps its own attempt: the canonical P still records the
+     latest result (so Wrong Only / stats stay right), but the card renders
+     from REP_ANS so a fresh repeat never shows the first attempt. */
+  if (card.id.endsWith('-rep') && b.dataset.o) REP_ANS[id] = { c: b.dataset.o, r: P[id].r };
   recordWC(id, !!rtQ);
   if (rtQ) RTS.add(id);
   SESS.add(id);
@@ -1724,7 +1731,7 @@ $('prefsView').addEventListener('click', e => {
       ALL_BANK_SKS.forEach(sk => localStorage.setItem(sk + 'expl', showExpl ? '1' : '0'));
       localStorage.removeItem(SK + 'explq');
     } catch (e2) {}
-    if (!PREFS.repeat) REPEAT = [];
+    if (!PREFS.repeat) { REPEAT = []; REP_ANS = {}; }
     HID_CUR = null;
     hidePrefs();
     return;
