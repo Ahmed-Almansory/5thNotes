@@ -48,8 +48,22 @@ try {
 } catch (e) {}
 
 let cur = null, show = false, showExpl = false, EXPL = {}, wrongOnly = false, savedOnly = false, RT = false, P = {}, LAST = null, BM = [], TH = null, mapOpen = false;
+
+/* Study preferences (Sirius-style options, global across banks):
+   layout 'vertical' = all questions in one long list (the current view),
+   'horizontal' = one question at a time with Previous/Next;
+   repeat = a wrong answer re-queues at the end of the same session until right;
+   explain 'manual' = tap ? to show (current default), 'auto' = show after answering.
+   Defaults are exactly the current behavior, so nothing changes unless the user opts in. */
+const PREFS_KEY = 'folio196-prefs';
+const PREFS_DEFAULT = { layout: 'vertical', repeat: false, explain: 'manual' };
+const ALL_BANK_SKS = ['derma5', 'chest-question-bank', 'cardio-qb', 'tropical-medicine-5thnotes', 'anesthesia-qb', 'andrology-qb', 'radiology-qb'];
+let PREFS = { ...PREFS_DEFAULT };
+try { const raw = localStorage.getItem(PREFS_KEY); if (raw) { const p = JSON.parse(raw); if (p && typeof p === 'object') PREFS = { ...PREFS_DEFAULT, ...p }; } } catch (e) {}
+let REPEAT = []; /* session-only ids of wrong answers to re-queue (in-memory) */
+let HIDX = 0, HID_CUR = null, LAST_E = []; /* horizontal-mode current index + the view it belongs to + last effective list */
 let JUSTGRADED = null;
-try { showExpl = localStorage.getItem(SK + 'expl') === '1'; } catch (e) {}
+try { const v = localStorage.getItem(SK + 'expl'); showExpl = v === null ? (PREFS.explain === 'auto') : (v === '1'); } catch (e) {}
 try {
   EXPL = JSON.parse(localStorage.getItem(SK + 'explq') || '{}');
   if (!EXPL || typeof EXPL !== 'object' || Array.isArray(EXPL)) EXPL = {};
@@ -447,6 +461,7 @@ h += `<div class="cards"><div class="card ${bandOf('all')}" data-c="all"><div st
 
 let __navInit = false;
 function openView(c) {
+  const pv = $('prefsView'); if (pv) pv.hidden = true;
   cur = c;
   document.body.classList.toggle('inq', c !== null && c !== '__notes');
   if (!window.__restoring) { try { if (!__navInit) { history.replaceState({v: c}, ''); __navInit = true; } else { history.pushState({v: c}, '', (typeof PLATFORM !== 'undefined' && PLATFORM.urlForView) ? PLATFORM.urlForView(c) : ''); } } catch (e) {} }
@@ -494,7 +509,7 @@ addEventListener('scroll', () => {
   __lastY = y;
 }, { passive: true });
 
-function cardHTML(q) {
+function cardHTML(q, rep) {
   let h = '';
     const pr = P[q.id],
           p = (retaking() && pr && pr.r === 0 && !RTS.has(q.id)) ? null : pr,
@@ -504,7 +519,7 @@ function cardHTML(q) {
           /* Fixed UI logic: when both Show Answers (rev) and Show Explanations (showExpl) are enabled, or when per-question ? is toggled, both display cleanly */
           showThisExpl = !!(hasExpl && (Object.prototype.hasOwnProperty.call(EXPL, q.id) ? EXPL[q.id] : (rev && showExpl)));
 
-    h += `<div class="q" id="q-${q.id}" data-id="${q.id}">
+    h += `<div class="q" id="q-${q.id}${rep ? '-rep' : ''}" data-id="${q.id}">
       <button class="bm ${BM.includes(q.id) ? 'on' : ''}" title="Save / flag this question" aria-label="Save question">${BM.includes(q.id) ? '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-1z"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-1z"/></svg>'}</button>
       <button class="copyq" title="Copy this question with its options" aria-label="Copy question"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
       ${(p || rev) && hasExpl ? `<button class="expbtn ${showThisExpl ? 'on' : ''}" data-exp="${q.id}" title="Show or hide this question's explanation" aria-label="Toggle explanation">?</button>` : ''}
@@ -556,8 +571,8 @@ function cardInList(q) {
 }
 function refreshCard(id) {
   const q = byId(id);
-  const old = q && document.getElementById('q-' + id);
-  if (!q || !old) return false;
+  const olds = q && Array.from(document.querySelectorAll('.q[data-id="' + id + '"]'));
+  if (!q || !olds || !olds.length) return false;
   if (!cardInList(q)) return false;
   try {
     const shouldBanner = cur !== 'all' && cur !== '__quiz' && !wrongOnly && !savedOnly && !retaking()
@@ -577,28 +592,30 @@ function refreshCard(id) {
       ban.remove();
       scrollTo(0, scrollY - hh);
     }
-    const tmp = document.createElement('div');
-    tmp.innerHTML = cardHTML(q);
-    const neu = tmp.firstChild;
-    if (!neu) return false;
     const g = (JUSTGRADED === id);
     JUSTGRADED = null;
-    if (g) neu.classList.add('graded-in');
-    // Pin the new card to the old card's height for two frames: a freshly
-    // swapped-in card can measure ~46px short for a frame, and at max
-    // scroll that shrinks the page and the browser clamps scrollY (the
-    // 46px wobble, probe_46px.py). The new content is taller anyway, so
-    // the pin only blocks the transient shrink and is released right after.
-    const oldH = old.offsetHeight;
-    if (oldH) neu.style.minHeight = oldH + 'px';
-    old.replaceWith(neu);
     const nextFrame = typeof requestAnimationFrame === 'function'
       ? cb => requestAnimationFrame(cb)
       : cb => setTimeout(cb, 0);
-    nextFrame(() => nextFrame(() => {
-      const el = document.getElementById('q-' + id);
-      if (el) el.style.minHeight = '';
-    }));
+    olds.forEach(old => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = cardHTML(q, old.id.endsWith('-rep'));
+      const neu = tmp.firstChild;
+      if (!neu) return;
+      if (g) neu.classList.add('graded-in');
+      // Pin the new card to the old card's height for two frames: a freshly
+      // swapped-in card can measure ~46px short for a frame, and at max
+      // scroll that shrinks the page and the browser clamps scrollY (the
+      // 46px wobble, probe_46px.py). The new content is taller anyway, so
+      // the pin only blocks the transient shrink and is released right after.
+      const oldH = old.offsetHeight;
+      if (oldH) neu.style.minHeight = oldH + 'px';
+      old.replaceWith(neu);
+      nextFrame(() => nextFrame(() => {
+        const el = document.getElementById(old.id);
+        if (el) el.style.minHeight = '';
+      }));
+    });
     const dot = document.querySelector('.dot[data-id="' + id + '"]');
     if (dot) {
       const p = P[id];
@@ -657,17 +674,35 @@ function render() {
     }
   }
 
-  L.forEach(q => {
-    if (cur == 'all' && !SH && q.ch != last) {
-      last = q.ch;
-      h += `<h2>${DB.ch.indexOf(q.ch) + 1}. ${esc(q.ch)}</h2>`;
+  /* Study preferences: repeats = wrong answers re-queued at the end of the
+     same session (session-only, not saved). Shown only in plain chapter/all
+     views — Wrong Only / Saved / quiz / retake already handle wrong ones. */
+  const showRep = PREFS.repeat && !wrongOnly && !savedOnly && cur !== '__quiz' && !retaking();
+  const REP = showRep ? REPEAT.map(byId).filter(q => q && cardInList(q)) : [];
+  LAST_E = L.concat(REP);
+  if (PREFS.layout === 'horizontal' && LAST_E.length) {
+    if (HID_CUR !== cur) { HID_CUR = cur; const fi = LAST_E.findIndex(q => !P[q.id]); HIDX = fi < 0 ? 0 : fi; }
+    HIDX = Math.min(Math.max(0, HIDX), LAST_E.length - 1);
+    const q0 = LAST_E[HIDX];
+    h += cardHTML(q0, HIDX >= L.length);
+    h += `<div class="hnav"><button type="button" data-hnav="prev" ${HIDX === 0 ? 'disabled' : ''}>‹ Previous</button><span>Question ${HIDX + 1} of ${LAST_E.length}${HIDX >= L.length ? ' · ↻ repeated' : ''}</span><button type="button" data-hnav="next" ${HIDX === LAST_E.length - 1 ? 'disabled' : ''}>Next ›</button></div>`;
+  } else {
+    L.forEach(q => {
+      if (cur == 'all' && !SH && q.ch != last) {
+        last = q.ch;
+        h += `<h2>${DB.ch.indexOf(q.ch) + 1}. ${esc(q.ch)}</h2>`;
+      }
+      if (q.dup && !SH && lastDup !== q.ch) {
+        lastDup = q.ch;
+        h += `<div class="dsep">مكرر — Duplicates<small>Same questions as in the other chapters. Kept here unchanged.</small></div>`;
+      }
+      h += cardHTML(q);
+    });
+    if (showRep && REP.length) {
+      h += `<div class="rephead">↻ Repeated — wrong answers, back until you get them right</div>`;
+      REP.forEach(q => { h += cardHTML(q, true); });
     }
-    if (q.dup && !SH && lastDup !== q.ch) {
-      lastDup = q.ch;
-      h += `<div class="dsep">مكرر — Duplicates<small>Same questions as in the other chapters. Kept here unchanged.</small></div>`;
-    }
-    h += cardHTML(q);
-  });
+  }
 
   const none = savedOnly && !BM.length ? 'No saved questions yet — tap <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-1z"/></svg> on any question to save it here.' : wrongOnly && !DB.q.some(q => P[q.id] && P[q.id].r === 0) ? 'No wrong answers right now <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>' : (SH && !wrongOnly && !savedOnly ? 'Nothing left to shuffle here: every question is answered <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg> (press Change chapters, or turn Shuffle off).' : 'No questions match.');
   $('list').innerHTML = L.length ? h : h + `<p>${none}</p><button class="pri" style="margin-top:10px" onclick="clearFilters()">Show all questions</button>`;
@@ -965,6 +1000,11 @@ $('list').onclick = e => {
   if (im) { openLB(DB.img[im.dataset.im]); return; }
   const d = e.target.closest('.dot');
   if (d) {
+    if (PREFS.layout === 'horizontal') {
+      const idx = LAST_E.findIndex(q => q.id === d.dataset.id);
+      if (idx >= 0) { HIDX = idx; HID_CUR = cur; render(); scrollTo(0, 0); }
+      return;
+    }
     let el = $('q-' + d.dataset.id);
     if (!el && SH) { setShuffle(false); render(); el = $('q-' + d.dataset.id); }
     if (el) {
@@ -979,6 +1019,14 @@ $('list').onclick = e => {
   if (rn) {
     const c0 = rn.closest('.q');
     if (c0) openNotesAt(c0.dataset.id);
+    return;
+  }
+  const hn = e.target.closest('[data-hnav]');
+  if (hn) {
+    if (hn.disabled) return;
+    HIDX += (hn.dataset.hnav === 'next' ? 1 : -1);
+    render();
+    scrollTo(0, 0);
     return;
   }
   const b = e.target.closest('button');
@@ -1005,6 +1053,7 @@ $('list').onclick = e => {
   if (b.classList.contains('rt')) {
     delete P[id];
     delete WC[id];
+    const rti = REPEAT.indexOf(id); if (rti >= 0) REPEAT.splice(rti, 1);
     save();
     saveWC();
     if (LAST && LAST.id == id) clearLast();
@@ -1012,7 +1061,8 @@ $('list').onclick = e => {
     return;
   }
   const rtQ = retaking() && P[id] && P[id].r === 0;
-  if (P[id] && !rtQ) return;
+  /* A repeat card is a fresh attempt at a wrong answer: it may overwrite P. */
+  if (P[id] && !rtQ && !card.id.endsWith('-rep')) return;
   if (EX && b.dataset.o) {
     if (PX[id] == b.dataset.o) {
       delete PX[id];
@@ -1035,8 +1085,26 @@ $('list').onclick = e => {
   SESS.add(id);
   save();
   saveLast(id);
-  if (!refreshCard(id)) rerenderKeep(id, y0, top0);
+  /* Study preferences: repeat a wrong answer at the end of this session
+     until it is answered right. */
+  let repAdded = false;
+  if (PREFS.repeat) {
+    if (P[id].r === 0) { if (!REPEAT.includes(id)) { REPEAT.push(id); repAdded = true; } }
+    else if (P[id].r === 1) { const ri = REPEAT.indexOf(id); if (ri >= 0) REPEAT.splice(ri, 1); }
+  }
+  if (repAdded && PREFS.layout === 'horizontal') { render(); scrollTo(0, 0); }
+  else if (!refreshCard(id)) rerenderKeep(id, y0, top0);
+  else if (repAdded) appendRepCard(q);
 };
+
+/* Append one repeat card to the end of the list without a full re-render
+   (so the page does not jump). Used right after a wrong answer in vertical mode. */
+function appendRepCard(q) {
+  const list = $('list');
+  if (!list) return;
+  if (!list.querySelector('.rephead')) list.insertAdjacentHTML('beforeend', '<div class="rephead">↻ Repeated — wrong answers, back until you get them right</div>');
+  list.insertAdjacentHTML('beforeend', cardHTML(q, true));
+}
 
 $('nav').onclick = e => {
   const a = e.target.closest('a');
@@ -1609,7 +1677,64 @@ window.__folio = {
   imgUrl: k => DB.img[k],
   db: DB
 };
+/* ---- Study preferences screen (Sirius-style) ---- */
+let PENDING_PREFS = null;
+const prefsSaved = () => { try { return localStorage.getItem(PREFS_KEY) !== null; } catch (e) { return false; } };
+function paintPrefs() {
+  document.querySelectorAll('#prefsView .popt').forEach(el => {
+    const v = el.dataset.val === 'true' ? true : el.dataset.val === 'false' ? false : el.dataset.val;
+    el.classList.toggle('sel', PENDING_PREFS[el.dataset.pref] === v);
+  });
+}
+function showPrefs() {
+  PENDING_PREFS = { ...PREFS };
+  paintPrefs();
+  $('prefsBack').style.display = prefsSaved() ? '' : 'none';
+  $('home').style.display = 'none'; $('view').style.display = 'none'; $('notes').style.display = 'none';
+  $('prefsView').hidden = false;
+  scrollTo(0, 0);
+}
+function hidePrefs() {
+  /* Restore the current view without pushing another history entry. */
+  $('prefsView').hidden = true;
+  const N = cur === '__notes';
+  $('home').style.display = cur === null ? '' : 'none';
+  $('notes').style.display = N ? '' : 'none';
+  $('view').style.display = (cur === null || N) ? 'none' : '';
+  if (cur === null) { home(); }
+  else if (N) { renderNotes(); }
+  else { render(); }
+}
+$('prefsView').addEventListener('click', e => {
+  const opt = e.target.closest('.popt');
+  if (opt) {
+    let v = opt.dataset.val;
+    if (v === 'true') v = true; else if (v === 'false') v = false;
+    PENDING_PREFS[opt.dataset.pref] = v;
+    paintPrefs();
+    return;
+  }
+  if (e.target.closest('#prefsSave')) {
+    PREFS = { ...PENDING_PREFS };
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e2) {}
+    /* Explain maps to the existing Show Explanations toggle; sync it to every bank. */
+    showExpl = (PREFS.explain === 'auto');
+    EXPL = {};
+    try {
+      ALL_BANK_SKS.forEach(sk => localStorage.setItem(sk + 'expl', showExpl ? '1' : '0'));
+      localStorage.removeItem(SK + 'explq');
+    } catch (e2) {}
+    if (!PREFS.repeat) REPEAT = [];
+    HID_CUR = null;
+    hidePrefs();
+    return;
+  }
+  if (e.target.closest('#prefsBack')) { hidePrefs(); return; }
+});
+$('prefsOpen').onclick = () => { const pop = $('optPopover'); if (pop) pop.classList.remove('open'); showPrefs(); };
+
 applyTheme();
 updRB();
 openView(initialView || null);
+if (!prefsSaved()) showPrefs();
 }

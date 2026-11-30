@@ -1475,6 +1475,33 @@ html[data-theme=dark] #bankView button.pri, html[data-theme=dark] #bankView .res
   font-size: 0.86rem;
   user-select: none;
 }
+#bankView #prefsView{ padding: 18px 0 40px; }
+#bankView .prefs-card{ max-width: 560px; margin: 0 auto; background: var(--card); border: 1px solid var(--bd); border-radius: 18px; padding: 22px 18px 24px; box-shadow: var(--shadow-sm); }
+#bankView .prefs-card h2{ font-size: 1.3rem; margin: 0 0 6px; color: var(--tx); }
+#bankView .prefs-lede{ font-size: .86rem; color: var(--mut); line-height: 1.6; margin: 0 0 6px; }
+#bankView .prefs-q{ margin-top: 20px; }
+#bankView .prefs-q h3{ font-size: .95rem; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; color: var(--tx); }
+#bankView .prefs-n{ width: 22px; height: 22px; border-radius: 50%; background: #0b2545; color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+#bankView .prefs-opts{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#bankView .popt{ background: var(--card); border: 1.5px solid var(--bd); border-radius: 14px; padding: 12px; cursor: pointer; position: relative; }
+#bankView .popt.sel{ border-color: #0f766e; box-shadow: 0 0 0 1px #0f766e; }
+#bankView .popt.sel::after{ content: "✓"; position: absolute; top: -8px; inset-inline-start: -8px; width: 20px; height: 20px; border-radius: 50%; background: #0f766e; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+#bankView .pvis{ height: 54px; background: var(--soft-ui); border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 10px; }
+#bankView .pvis.col{ flex-direction: column; }
+#bankView .pbar{ display: block; height: 8px; background: #cbd5e1; border-radius: 3px; }
+#bankView .pbar.hot{ background: #f59e0b; }
+#bankView .ppill{ display: inline-block; background: #0b2545; color: #fff; border-radius: 7px; padding: 5px 10px; font-size: 11px; }
+#bankView .popt b{ font-size: .92rem; color: var(--tx); }
+#bankView .popt p{ font-size: .78rem; color: var(--mut); line-height: 1.65; margin-top: 4px; }
+#bankView .prefs-save{ width: 100%; margin-top: 24px; background: #0b2545; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+#bankView .prefs-back{ display: block; margin: 10px auto 0; background: none; border: none; color: var(--mut); font-size: .85rem; cursor: pointer; }
+#bankView .prefs-fine{ text-align: center; font-size: .75rem; color: var(--mut); margin-top: 12px; line-height: 1.6; }
+#bankView .hnav{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 8px; position: sticky; bottom: 8px; z-index: 5; background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 8px 10px; box-shadow: var(--shadow-sm); }
+@media (max-width: 860px){ body.inq #bankView .hnav{ bottom: calc(68px + env(safe-area-inset-bottom) + 8px); } }
+#bankView .hnav button{ border: 1px solid var(--bd); background: var(--card); color: var(--tx); border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+#bankView .hnav button:disabled{ opacity: .4; cursor: default; }
+#bankView .hnav span{ font-size: .85rem; color: var(--mut); }
+#bankView .rephead{ background: var(--soft-ui); border: 1px dashed var(--bd); border-radius: 12px; padding: 12px 14px; margin: 22px 0 12px; font-weight: 700; color: var(--tx); }
 #bankView .map{
   display: flex;
   flex-wrap: wrap;
@@ -2709,6 +2736,9 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
               <button id="eg" title="Show explanations for answered questions; use ? to reveal one question">Show Explanations: OFF</button>
               <i class="hi" data-h="showexp" tabindex="0" role="button" aria-label="Help: Show Explanations">i</i>
             </div>
+            <div class="opt-row">
+              <button id="prefsOpen" title="Choose how questions are shown, whether wrong answers repeat, and when explanations appear">Study preferences</button>
+            </div>
             <div class="opt-sep"></div>
             <div class="opt-row">
               <button id="sh" title="Shuffle unanswered questions in the current collection"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> Shuffle: OFF</button>
@@ -2744,6 +2774,36 @@ else{var mq=window.matchMedia('(prefers-color-scheme: light)');apply(mq);if(mq.a
           <i class="hi" data-h="timer" tabindex="0" role="button" aria-label="Help: Timer">i</i>
         </span>
         <button id="xg" class="pri"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg> Grade now</button>
+      </div>
+    </div>
+    <div id="prefsView" hidden dir="rtl" lang="ar">
+      <div class="prefs-card">
+        <h2>ظبّط طريقة مذاكرتك</h2>
+        <p class="prefs-lede">اختار اللي يناسبك — اختياراتك بتتحفظ وتقدر تغيّرها في أي وقت من الإعدادات.</p>
+        <div class="prefs-q">
+          <h3><span class="prefs-n">١</span> طريقة عرض الأسئلة</h3>
+          <div class="prefs-opts">
+            <div class="popt" data-pref="layout" data-val="vertical" role="button" tabindex="0"><div class="pvis col"><span class="pbar" style="width:70%"></span><span class="pbar" style="width:70%"></span><span class="pbar" style="width:70%"></span></div><b>رأسي</b><p>كل أسئلة الفصل في قايمة واحدة طويلة — تنزل وتجاوب بالترتيب زي ما بتحل ورقة.</p></div>
+            <div class="popt" data-pref="layout" data-val="horizontal" role="button" tabindex="0"><div class="pvis"><span>‹</span><span class="pbar hot" style="width:44%"></span><span>›</span></div><b>أفقي</b><p>سؤال واحد بس على الشاشة — تتنقل بينهم بأزرار التالي والسابق.</p></div>
+          </div>
+        </div>
+        <div class="prefs-q">
+          <h3><span class="prefs-n">٢</span> تكرار أخطائك في نفس الجلسة؟</h3>
+          <div class="prefs-opts">
+            <div class="popt" data-pref="repeat" data-val="true" role="button" tabindex="0"><div class="pvis"><span style="font-size:20px;color:#0f766e">↻</span><span class="pbar" style="width:44%"></span></div><b>نعم، تتكرر</b><p>كل سؤال تغلط فيه بيتضاف لآخر نفس الجلسة، ويفضل يرجع لك لحد ما تحله صح.</p></div>
+            <div class="popt" data-pref="repeat" data-val="false" role="button" tabindex="0"><div class="pvis"><span style="font-size:18px;color:#64748b">→</span><span class="pbar" style="width:44%"></span></div><b>لا، من غير تكرار</b><p>كل سؤال بيظهر مرة واحدة بس في الجلسة، وتقدر تراجع أخطاءك في أي وقت من قايمة الأخطاء.</p></div>
+          </div>
+        </div>
+        <div class="prefs-q">
+          <h3><span class="prefs-n">٣</span> إمتى تشوف شرح الإجابة؟</h3>
+          <div class="prefs-opts">
+            <div class="popt" data-pref="explain" data-val="auto" role="button" tabindex="0"><div class="pvis"><span class="pbar" style="width:60%;background:#0f766e"></span></div><b>أظهره تلقائيًا</b><p>بعد ما تجاوب، الإجابة الصحيحة والشرح هيظهروا فورًا.</p></div>
+            <div class="popt" data-pref="explain" data-val="manual" role="button" tabindex="0"><div class="pvis"><span class="ppill">؟ اضغط لعرض الشرح</span></div><b>أفتحه بنفسي</b><p>بعد ما تجاوب، الشرح يفضل مخفي وتفتحه بزرار ؟ على السؤال.</p></div>
+          </div>
+        </div>
+        <button id="prefsSave" class="prefs-save">حفظ الاختيارات</button>
+        <button id="prefsBack" class="prefs-back">‹ رجوع</button>
+        <p class="prefs-fine">الافتراضي زي ما هو دلوقتي — رأسي، من غير تكرار، والشرح بزرار ؟</p>
       </div>
     </div>
   <nav id="bbar" aria-label="Quick actions">
