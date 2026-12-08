@@ -15,7 +15,7 @@
 var ROUTE_MODE = 'hash';
 
 var SLUGS = ['dermatology', 'chest', 'cardiology', 'tropical',
-             'anesthesia', 'andrology', 'radiology'];
+             'anesthesia', 'andrology', 'radiology', 'orthopedics'];
 var SK = {
   dermatology: 'derma5',
   chest: 'chest-question-bank',
@@ -23,7 +23,8 @@ var SK = {
   tropical: 'tropical-medicine-5thnotes',
   anesthesia: 'anesthesia-qb',
   andrology: 'andrology-qb',
-  radiology: 'radiology-qb'
+  radiology: 'radiology-qb',
+  orthopedics: 'ortho-qb'
 };
 /* Relative data URLs resolve against the page URL. In history mode the page
    can be /<bank>/..., so data must be root-absolute; in hash mode the page
@@ -173,7 +174,11 @@ var PORTAL_META = {
   radiology: { title: 'Radiology Question Bank', subtitle: '7 Chapters · Introduction, cardiothoracic, uroradiology, neuroradiology, women imaging, musculoskeletal, GIT & hepatobiliary',
     views: [['all', 'All Past Questions']],
     chapters: 'Introduction, Cardiothoracic Imaging, Uroradiology, Neuroradiology (CNS), Women Imaging, Musculoskeletal Imaging, GIT & Hepatobiliary Imaging',
-    tag: 'Surgery', accent: '#ea580c', deep: '#431407', notes: null }
+    tag: 'Surgery', accent: '#ea580c', deep: '#431407', notes: null },
+  orthopedics: { title: 'Orthopedics Question Bank', subtitle: '9 Chapters · Bone & joint diseases, infections, tumors, fractures & trauma',
+    views: [['all', 'All Past Questions']],
+    chapters: 'Bone & Joint Diseases, Bone & Joint Infections, Bone Tumors, Fracture Complications, General Traumatology & Fractures, Introduction & Clinical Examination, Lower Limb & Spine Trauma, Pediatric Orthopaedics & Deformities, Upper Limb Trauma',
+    tag: 'Surgery', accent: '#f59e0b', deep: '#292524', notes: null }
 };
 var ICONS = {
   Dermatology: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 8q3-2.5 6 0t6 0 6 0"/><path d="M2 13q3-2.5 6 0t6 0 6 0"/><path d="M2 18q3-2.5 6 0t6 0 6 0"/></svg>',
@@ -182,7 +187,8 @@ var ICONS = {
   Tropical: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13C4 8.5 8 5.5 12.5 5.5 17 5.5 21 8 21 11.5 21 14.8 18 17 14.5 17.8 13 18.1 11.5 17.5 10 17 7 16 2.5 16 3 13Z"/><path d="M12.5 5.5C12.5 9.5 12.3 13.5 11.8 17.5"/><path d="M15 17.9C15 19.8 16.2 21 17.3 20.6 18.4 20.2 18.5 18.8 17.8 17.6"/></svg>',
   Anesthesia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="6" y="8" width="10" height="8" rx="1.5"/><path d="M2 12h4M2 9.5v5M16 12h5M9 8v2.5M12 8v2.5M15 8v2.5"/></svg>',
   Andrology: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="14" r="5.5"/><path d="M14 10L20.5 3.5M15.5 3.5h5v5"/></svg>',
-  Radiology: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z"/><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z" transform="rotate(120 12 12)"/><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="1.8"/></svg>'
+  Radiology: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z"/><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z" transform="rotate(120 12 12)"/><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="1.8"/></svg>',
+  Orthopedics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.5a2.6 2.6 0 1 0-3.6-2.4L6.6 11.4a2.6 2.6 0 1 0 2.4 3.6l7.3-7.3a2.6 2.6 0 1 0 1.2-1.2Z"/><path d="M14 10l-4 4"/></svg>'
 };
 
 /* ---------- per-bank header + theme (inlined into index.html) ---------- */
