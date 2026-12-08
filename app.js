@@ -161,7 +161,7 @@ var PORTAL_META = {
   tropical: { title: 'Tropical Medicine Question Bank', subtitle: '11 Chapters · GI symptoms, liver, hepatitis & portal hypertension',
     views: [['all', 'All Past Questions'], ['haw', 'Hawary Only'], ['zanq', 'El Zanqa']],
     chapters: 'Symptoms & Investigations, Abdominal Examination, Esophagus, Stomach & Duodenum, Diarrhea, Malabsorption & Constipation, IBD & GI Neoplasms, Liver Investigations & Jaundice, Hepatic Failure & Cirrhosis, Ascites, HRS & Portal Hypertension, Viral & Autoimmune Hepatitis, Metabolic, Vascular Liver Disease & Tumors, Gall Bladder & Pancreas, Hawary Only, El Zanqa',
-    tag: 'Internal Medicine', accent: '#b45309', deep: '#14532d', notes: null },
+    tag: 'Internal Medicine', accent: '#b45309', deep: '#14532d', notes: 'https://t.me/kafifthnotes/35' },
   anesthesia: { title: 'Anesthesia Question Bank', subtitle: '8 Chapters · Preoperative assessment, general anesthetics, muscle relaxants, analgesics, local & regional, airway, CPR & complications',
     views: [['all', 'All Past Questions']],
     chapters: 'Preoperative Assessment & Premedication, General Anesthetics, Muscle Relaxants & Reversal, Analgesics, Antidotes & PONV, Local & Regional Anesthesia, Airway & Monitoring, CPR & Cardiac Arrest, Perioperative Complications',
