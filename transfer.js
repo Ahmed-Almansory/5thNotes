@@ -1,6 +1,6 @@
 // Folio 196 — transfer bank progress from this (old) site to the new site.
-// Collects the banks' localStorage progress and hands it to the new site's
-// /transfer/ page via postMessage (origin-checked on both sides).
+// Primary transport: compressed payload in the URL hash of /transfer/
+// (works even when window.opener is severed). postMessage kept as backup.
 (function () {
   var NEW_ORIGIN = 'https://folio.ahmedalmansory212.workers.dev';
   var BANKS = {
@@ -21,6 +21,21 @@
     GLOBAL_KEYS.forEach(function (k) { var v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v != null) globals[k] = v; });
     return { banks: banks, globals: globals, any: any };
   }
+  function b64url(bytes) {
+    var s = ''; var CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function encodePayload(payload) {
+    var json = JSON.stringify(payload);
+    var bytes = new TextEncoder().encode(json);
+    if (window.CompressionStream) {
+      var cs = new CompressionStream('gzip');
+      var writer = cs.writable.getWriter(); writer.write(bytes); writer.close();
+      return new Response(cs.readable).arrayBuffer().then(function (buf) { return 'g' + b64url(new Uint8Array(buf)); });
+    }
+    return Promise.resolve('p' + b64url(bytes));
+  }
   var data = collect();
   if (!data.any) return; // no progress on this device — stay invisible
   var btn = document.createElement('button');
@@ -29,21 +44,24 @@
   btn.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;background:#011631;color:#48E0C0;border:1px solid rgba(72,224,192,.5);font:700 13.5px "Noto Sans",Arial,sans-serif;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(1,22,49,.35);cursor:pointer';
   document.body.appendChild(btn);
   btn.addEventListener('click', function () {
+    btn.textContent = 'بيجهز تقدمك…';
     var payload = collect();
-    var win = window.open(NEW_ORIGIN + '/transfer/', '_blank');
-    if (!win) { btn.textContent = 'اسمح بفتح النوافذ وحاول تاني'; return; }
-    btn.textContent = 'بيتنقل… أكد في التبويب الجديد';
-    var sent = false;
-    function onMsg(e) {
-      if (e.origin !== NEW_ORIGIN && !(location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
-      if (e.data && e.data.type === 'folio-transfer-ready' && !sent) {
-        sent = true;
-        win.postMessage({ type: 'folio-transfer-v1', payload: { banks: payload.banks, globals: payload.globals } }, NEW_ORIGIN);
-        btn.textContent = 'اتنقل ✓ شوف التبويب الجديد';
-        window.removeEventListener('message', onMsg);
+    encodePayload({ banks: payload.banks, globals: payload.globals }).then(function (enc) {
+      var win = window.open(NEW_ORIGIN + '/transfer/#d=' + enc, '_blank');
+      if (!win) { btn.textContent = 'اسمح بفتح النوافذ وحاول تاني'; return; }
+      btn.textContent = 'اتفتح الموقع الجديد — أكد النقل هناك';
+      // backup channel in case the hash was stripped
+      var sent = false;
+      function onMsg(e) {
+        if (e.origin !== NEW_ORIGIN && !(location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+        if (e.data && e.data.type === 'folio-transfer-ready' && !sent) {
+          sent = true;
+          try { win.postMessage({ type: 'folio-transfer-v1', payload: { banks: payload.banks, globals: payload.globals } }, NEW_ORIGIN); } catch (err) {}
+          window.removeEventListener('message', onMsg);
+        }
       }
-    }
-    window.addEventListener('message', onMsg);
-    setTimeout(function () { if (!sent) btn.textContent = 'انقل تقدمي للموقع الجديد ↗'; }, 15000);
+      window.addEventListener('message', onMsg);
+      setTimeout(function () { window.removeEventListener('message', onMsg); }, 30000);
+    }).catch(function () { btn.textContent = 'حصلت مشكلة — حاول تاني'; });
   });
 })();
