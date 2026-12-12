@@ -3,6 +3,8 @@
 // (works even when window.opener is severed). postMessage kept as backup.
 (function () {
   var NEW_ORIGIN = 'https://folio.ahmedalmansory212.workers.dev';
+  // Never show the transfer button on the new site itself (progress is already home).
+  if (location.origin === NEW_ORIGIN) return;
   var BANKS = {
     dermatology: 'derma5', chest: 'chest-question-bank', cardiology: 'cardio-qb',
     tropical: 'tropical-medicine-5thnotes', anesthesia: 'anesthesia-qb',
