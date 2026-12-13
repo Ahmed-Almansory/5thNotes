@@ -289,6 +289,36 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp
 const ea = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const byId = id => DB.q.find(x => x.id == id);
 
+/* Keyword highlighting (Ahmed, 2026-12-13): tap a word in the question
+   stem to highlight it yellow, tap again to remove. Nothing is
+   pre-highlighted and there is no extra button. Highlights persist per
+   question in localStorage (SK + 'hl': {questionId: [wordIndex, ...]})
+   and ride the existing bank-sync/transfer suffix lists. */
+let HL = {};
+try {
+  HL = JSON.parse(localStorage.getItem(SK + 'hl') || '{}');
+  if (!HL || typeof HL !== 'object' || Array.isArray(HL)) HL = {};
+} catch (e) { HL = {}; }
+const saveHL = () => { try { localStorage.setItem(SK + 'hl', JSON.stringify(HL)); } catch (e) {} };
+try {
+  if (!document.getElementById('kw-style')) {
+    const st = document.createElement('style');
+    st.id = 'kw-style';
+    st.textContent = '.q h3 .kw{cursor:pointer;border-radius:4px;padding:0 1px;-webkit-tap-highlight-color:transparent}'
+      + '.q h3 .kw.on{background:#FFE066;color:#1a1a1a;font-weight:600}';
+    document.head.appendChild(st);
+  }
+} catch (e) {}
+const stemHTML = q => {
+  const on = HL[q.id] || [];
+  let wi = -1;
+  return String(q.q == null ? '' : q.q).split(/(\s+)/).map(tok => {
+    if (!tok || /^\s+$/.test(tok)) return tok;
+    wi++;
+    return `<span class="kw${on.includes(wi) ? ' on' : ''}" data-kw="${wi}">${esc(tok)}</span>`;
+  }).join('');
+};
+
 try {
   BM = JSON.parse(localStorage.getItem(SK + 'bm') || '[]');
   if (!Array.isArray(BM)) BM = [];
@@ -526,7 +556,7 @@ function cardHTML(q, rep) {
       <button class="copyq" title="Copy this question with its options" aria-label="Copy question"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
       ${(p || rev) && hasExpl ? `<button class="expbtn ${showThisExpl ? 'on' : ''}" data-exp="${q.id}" title="Show or hide this question's explanation" aria-label="Toggle explanation">?</button>` : ''}
       ${((CATBYKEY[cur] && (!SH || p)) || (cur == 'all' && SH && p)) ? `<div class="chtag">${DB.ch.indexOf(q.ch) + 1}. ${esc(q.ch)}</div>` : ''}
-      <h3 dir="auto"><b>${q.n}.</b> ${esc(q.q)}${q.dup ? ` <span class="dupb">مكرر${q.dn ? ' · Ch' + q.dc + ' Q' + q.dn : ''}</span>` : ''}</h3>
+      <h3 dir="auto"><b>${q.n}.</b> ${stemHTML(q)}${q.dup ? ` <span class="dupb">مكرر${q.dn ? ' · Ch' + q.dc + ' Q' + q.dn : ''}</span>` : ''}</h3>
       ${imgs(q)}`;
 
     if (q.o.length) {
@@ -994,6 +1024,26 @@ function rerenderKeep(id, y0, top0) {
   };
   nextFrame(fix);
 }
+
+/* Keyword highlight toggle: tap a stem word. Guarded so a text-selection
+   drag (copy) does not toggle, and it never reaches the answer handler
+   (words are spans, not buttons). */
+$('list').addEventListener('click', e => {
+  const kw = e.target.closest('.kw');
+  if (!kw) return;
+  const sel = window.getSelection && window.getSelection();
+  if (sel && String(sel).length) return;
+  const card = kw.closest('.q');
+  if (!card) return;
+  const id = card.dataset.id, wi = parseInt(kw.dataset.kw, 10);
+  const arr = HL[id] || (HL[id] = []);
+  const i = arr.indexOf(wi);
+  if (i >= 0) arr.splice(i, 1); else arr.push(wi);
+  if (!arr.length) delete HL[id];
+  saveHL();
+  document.querySelectorAll('.q[data-id="' + id + '"] .kw[data-kw="' + wi + '"]')
+    .forEach(s => s.classList.toggle('on', i < 0));
+});
 
 $('list').onclick = e => {
   if (e.target.closest('#qzend')) { QZ = []; QZW = false; QD = false; openView(null); scrollTo(0, 0); return; }

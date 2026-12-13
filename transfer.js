@@ -10,7 +10,7 @@
     tropical: 'tropical-medicine-5thnotes', anesthesia: 'anesthesia-qb',
     andrology: 'andrology-qb', radiology: 'radiology-qb', orthopedics: 'ortho-qb'
   };
-  var SUFFIXES = ['', 'ans', 'bm', 'exam', 'expl', 'explq', 'pend', 'qzc', 'shsc', 'shuf', 'sord', 'theme', 'wc'];
+  var SUFFIXES = ['', 'ans', 'bm', 'exam', 'expl', 'explq', 'hl', 'pend', 'qzc', 'shsc', 'shuf', 'sord', 'theme', 'wc'];
   var GLOBAL_KEYS = ['folio196-prefs', 'folio196-streak', 'folio196-theme'];
   function collect() {
     var banks = {}; var any = false;
