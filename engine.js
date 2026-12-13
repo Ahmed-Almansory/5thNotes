@@ -1658,7 +1658,9 @@ $('rb').onclick = resume;
 const tipEl = document.createElement('div');
 tipEl.id = 'tip';
 tipEl.setAttribute('role', 'tooltip');
-document.body.appendChild(tipEl);
+/* #tip styles are scoped under #bankView in the shell CSS; appending to
+   body left the tooltip unstyled/invisible (Ahmed: i buttons do nothing) */
+(document.getElementById('bankView') || document.body).appendChild(tipEl);
 let tipFor = null, tipHov = false, tipT = 0;
 
 function helpText(k) {
