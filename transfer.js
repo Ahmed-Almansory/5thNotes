@@ -60,6 +60,13 @@
   wrap.appendChild(btn);
   wrap.appendChild(close);
   document.body.appendChild(wrap);
+  // Auto-hide after 10s so it does not sit over the questions; it returns
+  // on the next page load unless dismissed with the ×.
+  setTimeout(function () {
+    wrap.style.transition = 'opacity .6s';
+    wrap.style.opacity = '0';
+    setTimeout(function () { wrap.remove(); }, 650);
+  }, 10000);
   btn.addEventListener('click', function () {
     btn.textContent = 'بيجهز تقدمك…';
     var payload = collect();
