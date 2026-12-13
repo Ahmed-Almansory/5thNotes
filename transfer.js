@@ -40,11 +40,26 @@
   }
   var data = collect();
   if (!data.any) return; // no progress on this device — stay invisible
+  try { if (localStorage.getItem('folio196-transfer-dismissed') === '1') return; } catch (e) {}
+  var wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;align-items:stretch;gap:6px';
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.textContent = 'انقل تقدمي للموقع الجديد ↗';
-  btn.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;background:#011631;color:#48E0C0;border:1px solid rgba(72,224,192,.5);font:700 13.5px "Noto Sans",Arial,sans-serif;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(1,22,49,.35);cursor:pointer';
-  document.body.appendChild(btn);
+  btn.style.cssText = 'background:#011631;color:#48E0C0;border:1px solid rgba(72,224,192,.5);font:700 13.5px "Noto Sans",Arial,sans-serif;padding:11px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(1,22,49,.35);cursor:pointer';
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '×';
+  close.title = 'إخفاء';
+  close.setAttribute('aria-label', 'إخفاء زر نقل التقدم');
+  close.style.cssText = 'background:#011631;color:#fff;border:1px solid rgba(255,255,255,.35);font:700 16px Arial,sans-serif;width:40px;border-radius:999px;box-shadow:0 4px 16px rgba(1,22,49,.35);cursor:pointer';
+  close.addEventListener('click', function () {
+    try { localStorage.setItem('folio196-transfer-dismissed', '1'); } catch (e) {}
+    wrap.remove();
+  });
+  wrap.appendChild(btn);
+  wrap.appendChild(close);
+  document.body.appendChild(wrap);
   btn.addEventListener('click', function () {
     btn.textContent = 'بيجهز تقدمك…';
     var payload = collect();
