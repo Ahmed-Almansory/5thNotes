@@ -40,7 +40,6 @@
   }
   var data = collect();
   if (!data.any) return; // no progress on this device — stay invisible
-  try { if (localStorage.getItem('folio196-transfer-dismissed') === '1') return; } catch (e) {}
   var wrap = document.createElement('div');
   wrap.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;align-items:stretch;gap:6px';
   var btn = document.createElement('button');
@@ -54,19 +53,18 @@
   close.setAttribute('aria-label', 'إخفاء زر نقل التقدم');
   close.style.cssText = 'background:#011631;color:#fff;border:1px solid rgba(255,255,255,.35);font:700 16px Arial,sans-serif;width:40px;border-radius:999px;box-shadow:0 4px 16px rgba(1,22,49,.35);cursor:pointer';
   close.addEventListener('click', function () {
-    try { localStorage.setItem('folio196-transfer-dismissed', '1'); } catch (e) {}
     wrap.remove();
   });
   wrap.appendChild(btn);
   wrap.appendChild(close);
   document.body.appendChild(wrap);
-  // Auto-hide after 10s so it does not sit over the questions; it returns
-  // on the next page load unless dismissed with the ×.
+  // Auto-hide after 5s so it does not sit over the questions; the × hides
+  // it for this page view only — it returns on the next page load.
   setTimeout(function () {
     wrap.style.transition = 'opacity .6s';
     wrap.style.opacity = '0';
     setTimeout(function () { wrap.remove(); }, 650);
-  }, 10000);
+  }, 5000);
   btn.addEventListener('click', function () {
     btn.textContent = 'بيجهز تقدمك…';
     var payload = collect();
