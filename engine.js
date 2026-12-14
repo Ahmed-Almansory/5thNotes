@@ -470,6 +470,7 @@ function home() {
   <div class="prog hmp"><i style="width:${S.pct}%"></i></div>`;
 
   h += `<div class="qa">
+    <span class="hb"><button id="hrv"${S.bad ? '' : ' disabled'}><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> Review wrong answers (${S.bad})</button>${HI('wrong', 'Review wrong answers')}</span>
     <span class="hb"><button id="hw">✗ Retake wrong (${S.bad})</button>${HI('retake', 'Retake wrong')}</span>
     <button id="hs"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-1z"/></svg> Saved (${BM.length})</button>
     <span class="hb"><button id="hx"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Exam Mode: ${EX ? 'ON' : 'OFF'}</button>${HI('exam', 'Exam Mode')}</span>
@@ -1195,6 +1196,7 @@ $('home').onclick = e => {
   if (e.target.closest('#hguide')) { $('helpModal').classList.add('on'); return; }
   if (e.target.closest('#rs2')) { resume(); return; }
   if (e.target.closest('#hn')) { openNotes(); return; }
+  if (e.target.closest('#hrv')) { openFilter('wrong'); return; }
   if (e.target.closest('#hw')) { openFilter('wrong', true); return; }
   if (e.target.closest('#hs')) { openFilter('saved'); return; }
   if (e.target.closest('#hx')) { toggleExam(); home(); return; }
