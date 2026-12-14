@@ -15,7 +15,7 @@
 var ROUTE_MODE = 'hash';
 
 var SLUGS = ['dermatology', 'chest', 'cardiology', 'tropical',
-             'anesthesia', 'andrology', 'radiology', 'orthopedics'];
+             'anesthesia', 'andrology', 'radiology', 'orthopedics', 'urology'];
 var SK = {
   dermatology: 'derma5',
   chest: 'chest-question-bank',
@@ -24,7 +24,9 @@ var SK = {
   anesthesia: 'anesthesia-qb',
   andrology: 'andrology-qb',
   radiology: 'radiology-qb',
-  orthopedics: 'ortho-qb'
+  orthopedics: 'ortho-qb',
+  urology: 'urology-qb',
+  rheumatology: 'rheum-written'
 };
 /* Relative data URLs resolve against the page URL. In history mode the page
    can be /<bank>/..., so data must be root-absolute; in hash mode the page
@@ -78,6 +80,7 @@ function parseRoute() {
 }
 var bootedBank = null; /* slug the engine is booted for (null = not booted) */
 function bankPath(slug) {
+  if (slug === 'rheumatology') return 'rheumatology/';
   return (ROUTE_MODE === 'hash') ? '#/' + slug : '/' + slug;
 }
 function urlForView(c) {
@@ -178,7 +181,15 @@ var PORTAL_META = {
   orthopedics: { title: 'Orthopedics Question Bank', subtitle: '9 Chapters · Bone & joint diseases, infections, tumors, fractures & trauma',
     views: [['all', 'All Past Questions']],
     chapters: 'Bone & Joint Diseases, Bone & Joint Infections, Bone Tumors, Fracture Complications, General Traumatology & Fractures, Introduction & Clinical Examination, Lower Limb & Spine Trauma, Pediatric Orthopaedics & Deformities, Upper Limb Trauma',
-    tag: 'Surgery', accent: '#f59e0b', deep: '#292524', notes: null }
+    tag: 'Surgery', accent: '#f59e0b', deep: '#292524', notes: null },
+  urology: { title: 'Urology Question Bank', subtitle: 'Dr Mohamed Osama questions + supportive gap MCQs + 380 past-years questions',
+    views: [['all', 'All Questions'], ['supportive', 'Supportive Only'], ['pastyears', 'Past Years']],
+    chapters: 'Symptoms, Examination, Investigations, Stones, BPH, Tumours, Trauma, Supportive, Past Years',
+    tag: 'Surgery', accent: '#b45309', deep: '#451a03', notes: null },
+  rheumatology: { title: 'Rheumatology', subtitle: '70 picture questions · written exam format with model answers',
+    views: [['all', 'Written Questions']],
+    chapters: 'Crystal Arthritis, SLE, Scleroderma, Osteoarthritis, Rheumatoid Arthritis, AS & Psoriatic, Dermatomyositis, JIA, Vasculitis, Special Tests',
+    tag: 'Internal Medicine', accent: '#9d174d', deep: '#4a0a1b', notes: null, kind: 'Written' }
 };
 var ICONS = {
   Dermatology: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 8q3-2.5 6 0t6 0 6 0"/><path d="M2 13q3-2.5 6 0t6 0 6 0"/><path d="M2 18q3-2.5 6 0t6 0 6 0"/></svg>',
@@ -188,6 +199,8 @@ var ICONS = {
   Anesthesia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="6" y="8" width="10" height="8" rx="1.5"/><path d="M2 12h4M2 9.5v5M16 12h5M9 8v2.5M12 8v2.5M15 8v2.5"/></svg>',
   Andrology: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="14" r="5.5"/><path d="M14 10L20.5 3.5M15.5 3.5h5v5"/></svg>',
   Radiology: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z"/><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z" transform="rotate(120 12 12)"/><path d="M12 12L12 3A9 9 0 0 1 19.8 7.5Z" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="1.8"/></svg>',
+  Urology: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5C6 4 4.5 6.5 4.8 10c.3 4 2.3 6.5 4.7 6.2 2-.2 2.8-2 2.3-3.8-.4-1.4-1.3-1.9-1.3-3.2 0-1.4.8-2.2.6-3.2-.2-1.2-1-2.7-2.6-2.5Z"/><path d="M15.5 3.5c2.5.5 4 3 3.7 6.5-.3 4-2.3 6.5-4.7 6.2-2-.2-2.8-2-2.3-3.8.4-1.4 1.3-1.9 1.3-3.2 0-1.4-.8-2.2-.6-3.2.2-1.2 1-2.7 2.6-2.5Z"/><path d="M11 10.5c1 .5 1.2 1.8 1.1 3.2-.1 1.6-.4 3-.4 4.3M13 10.5c-1 .5-1.2 1.8-1.1 3.2.1 1.6.4 3 .4 4.3M11.7 18c.2.9.8 1.4 1.3 1.4s1.1-.5 1.3-1.4"/></svg>',
+  Rheumatology: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v5M7 9c0 3-2 4-2 7M7 9c0 3 2 4 2 7M5 20h4M17 4v5M17 9c0 3-2 4-2 7M17 9c0 3 2 4 2 7M15 20h4"/><circle cx="7" cy="9" r="1.6"/><circle cx="17" cy="9" r="1.6"/></svg>',
   Orthopedics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.5a2.6 2.6 0 1 0-3.6-2.4L6.6 11.4a2.6 2.6 0 1 0 2.4 3.6l7.3-7.3a2.6 2.6 0 1 0 1.2-1.2Z"/><path d="M14 10l-4 4"/></svg>'
 };
 
@@ -592,7 +605,7 @@ function bootBank(slug, view) {
   applyBankChrome(slug);
   showBank(slug);
   $('home').innerHTML = '<p class="stat">Loading questions…</p>';
-  fetch(DATA_BASE + slug + '/bank.json').then(function (r) {
+  fetch(DATA_BASE + slug + '/bank.json', {cache:'no-cache'}).then(function (r) {
     if (!r.ok) throw new Error('bank.json HTTP ' + r.status);
     return r.json();
   }).then(function (bank) {

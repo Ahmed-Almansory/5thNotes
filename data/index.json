@@ -90,6 +90,28 @@
     "navy": "292524",
     "accent": "f59e0b"
    }
+  },
+  {
+   "slug": "urology",
+   "title": "Urology",
+   "questionCount": 795,
+   "chapterCount": 65,
+   "imageCount": 0,
+   "paletteColors": {
+    "navy": "451a03",
+    "accent": "b45309"
+   }
+  },
+  {
+   "slug": "rheumatology",
+   "title": "Rheumatology",
+   "questionCount": 70,
+   "chapterCount": 10,
+   "imageCount": 197,
+   "paletteColors": {
+    "navy": "4a0a1b",
+    "accent": "9d174d"
+   }
   }
  ]
 }
