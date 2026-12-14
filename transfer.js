@@ -51,7 +51,7 @@
   close.textContent = '×';
   close.title = 'إخفاء';
   close.setAttribute('aria-label', 'إخفاء زر نقل التقدم');
-  close.style.cssText = 'background:#011631;color:#fff;border:1px solid rgba(255,255,255,.35);font:700 16px Arial,sans-serif;width:40px;border-radius:999px;box-shadow:0 4px 16px rgba(1,22,49,.35);cursor:pointer';
+  close.style.cssText = 'background:#011631;color:#fff;border:1px solid rgba(72,224,192,.5);font:700 16px Arial,sans-serif;width:44px;height:44px;flex:none;border-radius:999px;box-shadow:0 4px 16px rgba(1,22,49,.35);cursor:pointer';
   close.addEventListener('click', function () {
     wrap.remove();
   });
