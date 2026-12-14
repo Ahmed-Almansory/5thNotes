@@ -5,7 +5,7 @@
    navigation so a new deploy shows up on the next visit when online, with
    the cached shell as the offline fallback.
    20261211-1335 is stamped by build_platform.py at build time. */
-var CACHE = 'folio196-20261211-1335';
+var CACHE = 'folio196-20261214-1030';
 var SHELL = ['index.html', 'app.js', 'engine.js', 'flashcards.js', 'flashcards.css',
   'fsrs.bundle.js', 'logo.jpg', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'data/index.json'];
@@ -73,7 +73,7 @@ self.addEventListener('fetch', function (event) {
      service worker installed: their cached app.js predated the counter.
      Offline fallback is the cached copy. */
   var leaf = url.pathname.split('/').pop();
-  if (leaf === 'app.js' || leaf === 'engine.js') {
+  if (leaf === 'app.js' || leaf === 'engine.js' || leaf === 'transfer.js') {
     event.respondWith(
       fetch(req, { cache: 'reload' }).then(function (res) {
         if (res && res.status === 200) {

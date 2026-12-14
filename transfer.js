@@ -41,7 +41,7 @@
   var data = collect();
   if (!data.any) return; // no progress on this device — stay invisible
   var wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;align-items:stretch;gap:6px';
+  wrap.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;align-items:stretch;gap:6px;max-width:calc(100vw - 24px)';
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.textContent = 'انقل تقدمي للموقع الجديد ↗';
