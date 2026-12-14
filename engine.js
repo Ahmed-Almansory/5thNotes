@@ -251,7 +251,17 @@ function copyQuestion(q) {
   copyText(t);
 }
 function copyText(t) {
-  const ok = () => toast('Question copied');
+  const ok = () => {
+    // New site only: offer Ask AI with the question prefilled.
+    if (location.hostname === 'folio.ahmedalmansory212.workers.dev') {
+      let el = $('toast');
+      if (!el) { toast('Question copied'); el = $('toast'); }
+      el.innerHTML = 'Question copied &nbsp;<a href="/ask/?ask=' + encodeURIComponent(t.slice(0, 950)) + '" style="color:#fff;text-decoration:underline;font-weight:800">Ask AI →</a>';
+      el.style.display = 'block';
+      clearTimeout(el._h);
+      el._h = setTimeout(() => el.style.display = 'none', 6000);
+    } else toast('Question copied');
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(t).then(ok, () => legacyCopy(t, ok));
   } else legacyCopy(t, ok);
@@ -1505,11 +1515,11 @@ $('rs').onclick = () => {
 
 function backupProgress() {
   try {
-    const data = { app: '5thNotes QBank', sk: SK, exportedAt: new Date().toISOString(), answers: P, wrongCounts: WC, lastAnswered: LAST, bookmarks: BM, theme: TH, showExplanations: showExpl };
+    const data = { app: 'Folio 196 QBank', sk: SK, exportedAt: new Date().toISOString(), answers: P, wrongCounts: WC, lastAnswered: LAST, bookmarks: BM, theme: TH, showExplanations: showExpl };
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = SK + '-progress.json';
+    a.download = 'folio196-' + SK.replace('-5thnotes','') + '-progress.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
