@@ -21,7 +21,27 @@
     });
     var globals = {};
     GLOBAL_KEYS.forEach(function (k) { var v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v != null) globals[k] = v; });
-    return { banks: banks, globals: globals, any: any };
+    // Dr. Ashraf Zaki flashcards (old deck): progress lives under
+    // 'folio196-flashcards-v1' keyed by old card ids (ash-<ankiCardId>).
+    // Send only the ash-* slice; the new site maps ids to the same
+    // questions in the Allam-answer deck (AZ.001–AZ.290).
+    var flashcards = null;
+    try {
+      var raw = localStorage.getItem('folio196-flashcards-v1');
+      if (raw) {
+        var p = JSON.parse(raw);
+        var isAsh = function (id) { return typeof id === 'string' && id.indexOf('ash-') === 0; };
+        var fc = { fsrsCards: {}, reviewLog: [], bookmarks: [], notes: {} };
+        Object.keys(p.fsrsCards || {}).forEach(function (id) { if (isAsh(id)) fc.fsrsCards[id] = p.fsrsCards[id]; });
+        (p.reviewLog || []).forEach(function (e) { if (e && isAsh(e.cardId)) fc.reviewLog.push(e); });
+        (p.bookmarks || []).forEach(function (id) { if (isAsh(id)) fc.bookmarks.push(id); });
+        Object.keys(p.notes || {}).forEach(function (id) { if (isAsh(id)) fc.notes[id] = p.notes[id]; });
+        if (Object.keys(fc.fsrsCards).length || fc.reviewLog.length || fc.bookmarks.length || Object.keys(fc.notes).length) {
+          flashcards = fc; any = true;
+        }
+      }
+    } catch (e) {}
+    return { banks: banks, globals: globals, flashcards: flashcards, any: any };
   }
   function b64url(bytes) {
     var s = ''; var CH = 0x8000;
@@ -68,7 +88,7 @@
   btn.addEventListener('click', function () {
     btn.textContent = 'بيجهز تقدمك…';
     var payload = collect();
-    encodePayload({ banks: payload.banks, globals: payload.globals }).then(function (enc) {
+    encodePayload({ banks: payload.banks, globals: payload.globals, flashcards: payload.flashcards }).then(function (enc) {
       var win = window.open(NEW_ORIGIN + '/transfer/#d=' + enc, '_blank');
       if (!win) { btn.textContent = 'اسمح بفتح النوافذ وحاول تاني'; return; }
       btn.textContent = 'اتفتح الموقع الجديد — أكد النقل هناك';
@@ -78,7 +98,7 @@
         if (e.origin !== NEW_ORIGIN && !(location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
         if (e.data && e.data.type === 'folio-transfer-ready' && !sent) {
           sent = true;
-          try { win.postMessage({ type: 'folio-transfer-v1', payload: { banks: payload.banks, globals: payload.globals } }, NEW_ORIGIN); } catch (err) {}
+          try { win.postMessage({ type: 'folio-transfer-v1', payload: { banks: payload.banks, globals: payload.globals, flashcards: payload.flashcards } }, NEW_ORIGIN); } catch (err) {}
           window.removeEventListener('message', onMsg);
         }
       }
