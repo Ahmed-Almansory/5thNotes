@@ -2,7 +2,7 @@
 // Primary transport: compressed payload in the URL hash of /transfer/
 // (works even when window.opener is severed). postMessage kept as backup.
 (function () {
-  var NEW_ORIGIN = 'https://folio.ahmedalmansory212.workers.dev';
+  var NEW_ORIGIN = 'https://folio196.dpdns.org';
   // Never show the transfer button on the new site itself (progress is already home).
   if (location.origin === NEW_ORIGIN) return;
   var BANKS = {
